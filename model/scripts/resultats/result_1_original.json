@@ -1,0 +1,37 @@
+{
+  "dossier_id": "TEST-1779283522",
+  "success": false,
+  "face_detection": {
+    "face_detected": false,
+    "confidence": 0.0,
+    "bbox": null
+  },
+  "classification": {
+    "predicted_type": "unknown",
+    "confidence": 0.0,
+    "matches_declared": false
+  },
+  "extracted_data": {
+    "nom": null,
+    "prenom": null,
+    "date_naissance": null,
+    "numero_identite": null,
+    "nationalite": null,
+    "date_expiration": null,
+    "lieu_naissance": null,
+    "sexe": null
+  },
+  "face_match_score": 0.0,
+  "verification_score": 0.0,
+  "global_confidence_score": 0.0,
+  "decision_flag": "rejected",
+  "anomalies": [
+    {
+      "field": "classification",
+      "type": "pipeline_error",
+      "message": "Document non reconnu comme pièce d'identité valide (confiance: 51%)",
+      "severity": "high"
+    }
+  ],
+  "processing_time_ms": 18308.079957962036
+}

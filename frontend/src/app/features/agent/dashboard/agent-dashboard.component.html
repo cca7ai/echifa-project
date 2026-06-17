@@ -1,0 +1,787 @@
+<div class="el-hanaa">
+
+  <!-- ══ SIDEBAR ══ -->
+  <aside class="sidebar">
+    <div class="sidebar-header">ESPACE AGENT CNAS</div>
+
+    <div class="sidebar-user">
+      <div class="user-avatar">
+        <img src="assets/logo-cnas.png" alt="CNAS" onerror="this.style.display='none'"/>
+      </div>
+      <div class="user-name">{{ user?.nomComplet }}</div>
+      <div class="user-role">
+        {{ isAdmin ? 'Administrateur' : 'Agent CNAS' }}
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+
+      <div class="nav-item" [class.active]="activeSection === 'dossiers'"
+           (click)="showSection('dossiers')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+        </svg>
+        File d'attente
+        @if (stats.enAttente > 0) {
+          <span class="nav-badge">{{ stats.enAttente }}</span>
+        }
+      </div>
+
+      <div class="nav-item" [class.active]="activeSection === 'stats'"
+           (click)="showSection('stats')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="20" x2="18" y2="10"/>
+          <line x1="12" y1="20" x2="12" y2="4"/>
+          <line x1="6"  y1="20" x2="6"  y2="14"/>
+        </svg>
+        Statistiques
+      </div>
+
+      <div class="nav-item" [class.active]="activeSection === 'historique'"
+           (click)="showSection('historique')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <polyline points="12 6 12 12 16 14"/>
+        </svg>
+        Historique
+      </div>
+
+      @if (isAdmin) {
+        <a class="nav-item" routerLink="/admin/seuils" routerLinkActive="active">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/>
+          </svg>
+          Configuration IA
+        </a>
+      }
+
+      <button class="nav-item nav-logout" (click)="logout()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+          <polyline points="16 17 21 12 16 7"/>
+          <line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+        Déconnexion
+      </button>
+    </nav>
+  </aside>
+
+  <!-- ══ MAIN ══ -->
+  <div class="main">
+
+    <!-- Status banners -->
+    <div class="status-banners">
+      <div class="banner banner-pink">
+        <div class="banner-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+        </div>
+        <div>
+          <div class="banner-label">RÔLE</div>
+          <div class="banner-value">{{ isAdmin ? 'ADMINISTRATEUR' : 'AGENT CNAS' }}</div>
+        </div>
+      </div>
+
+      <div class="banner banner-blue">
+        <div class="banner-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+          </svg>
+        </div>
+        <div>
+          <div class="banner-label">EN ATTENTE</div>
+          <div class="banner-value">{{ stats.enAttente }} dossier(s)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SECTION : DOSSIERS ══ -->
+    @if (activeSection === 'dossiers') {
+      <div class="content">
+
+        <!-- Bandeau filtre actif (depuis quick stats) -->
+        @if (filtreQSActif) {
+          <div class="filtre-actif-banner">
+            <span>
+              Filtre actif :
+              @if (filtreQSActif === 'enAttente')          { Dossiers en attente }
+              @else if (filtreQSActif === 'valideesTotal') { Dossiers validés }
+              @else if (filtreQSActif === 'rejeteesTotal') { Dossiers rejetés }
+              @else                                        { Traitées aujourd'hui }
+              — {{ dossiersFiltered.length }} résultat(s)
+            </span>
+            <button class="btn-reset-filtre" (click)="resetFiltreQS()">× Effacer le filtre</button>
+          </div>
+        }
+        <!-- Stats rapides -->
+        <div class="quick-stats">
+          <div class="qs-card qs-clickable" (click)="filtrerQS('enAttente')"
+               [class.qs-active]="filtreQSActif === 'enAttente'">
+            <div class="qs-icon qs-orange">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+            </div>
+            <div>
+              <div class="qs-val">{{ stats.enAttente }}</div>
+              <div class="qs-label">En attente</div>
+            </div>
+          </div>
+
+          <div class="qs-card qs-clickable" (click)="filtrerQS('traiteesAujourdhui')"
+               [class.qs-active]="filtreQSActif === 'traiteesAujourdhui'">
+            <div class="qs-icon qs-green">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            </div>
+            <div>
+              <div class="qs-val">{{ stats.traiteesAujourdhui }}</div>
+              <div class="qs-label">Traitées aujourd'hui</div>
+            </div>
+          </div>
+
+          <div class="qs-card qs-clickable" (click)="filtrerQS('valideesTotal')"
+               [class.qs-active]="filtreQSActif === 'valideesTotal'">
+            <div class="qs-icon qs-green">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                <polyline points="22 4 12 14.01 9 11.01"/>
+              </svg>
+            </div>
+            <div>
+              <div class="qs-val">{{ stats.valideesTotal }}</div>
+              <div class="qs-label">Validées (total)</div>
+            </div>
+          </div>
+
+          <div class="qs-card qs-clickable" (click)="filtrerQS('rejeteesTotal')"
+               [class.qs-active]="filtreQSActif === 'rejeteesTotal'">
+            <div class="qs-icon qs-red">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="15" y1="9" x2="9" y2="15"/>
+                <line x1="9" y1="9" x2="15" y2="15"/>
+              </svg>
+            </div>
+            <div>
+              <div class="qs-val">{{ stats.rejeteesTotal }}</div>
+              <div class="qs-label">Rejetées (total)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Barre de recherche -->
+        <div class="search-bar">
+          <div class="search-field-select">
+            <select [(ngModel)]="searchField" (change)="filtrer()">
+              <option value="tous">Tous les champs</option>
+              <option value="numeroSuivi">N° Dossier</option>
+              <option value="nom">Nom</option>
+              <option value="prenom">Prénom</option>
+              <option value="nin">NIN</option>
+            </select>
+          </div>
+          <div class="search-input-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#95a5a6" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="text"
+                   [(ngModel)]="searchQuery"
+                   (input)="filtrer()"
+                   placeholder="Rechercher..."/>
+            @if (searchQuery) {
+              <button class="search-clear" (click)="resetFiltres()">×</button>
+            }
+          </div>
+          <div class="search-result-count">
+            {{ dossiersFiltered.length }} / {{ dossiers.length }} dossier(s)
+          </div>
+        </div>
+
+        <!-- Table des dossiers -->
+        <div class="section-card">
+          <div class="section-title-row">
+            <div class="section-title">File d'attente — Traitement manuel</div>
+            <button class="btn-refresh" (click)="loadDossiers()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="23 4 23 10 17 10"/>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+              </svg>
+              Actualiser
+            </button>
+          </div>
+
+          @if (loading) {
+            <div class="loading-row">
+              <div class="mini-spinner"></div> Chargement...
+            </div>
+          } @else if (dossiers.length === 0) {
+            <div class="empty-row">
+              <div class="empty-icon">✅</div>
+              <div>File d'attente vide — Tous les dossiers ont été traités.</div>
+            </div>
+          } @else {
+            <table class="demandes-table">
+              <thead>
+              <tr>
+                <th>#</th>
+                <th>N° Dossier</th>
+                <th>Nom</th>
+                <th>Prénom</th>
+                <th>Score IA</th>
+                <th>Soumis le</th>
+                <th>Attente</th>
+                <th>Priorité</th>
+                <th>Action</th>
+              </tr>
+              </thead>
+              <tbody>
+                @for (d of dossiersFiltered; track d.id; let i = $index) {
+
+                  <!-- Ligne principale -->
+                  <tr [class.row-expanded]="expandedId === d.id"
+                      [class.row-processing]="actionLoading === d.id">
+                    <td>{{ i + 1 }}</td>
+                    <td class="num-col">{{ d.numeroSuivi }}</td>
+                    <td>{{ d.donneesFormulaire?.nomLatin || '—' }}</td>
+                    <td>{{ d.donneesFormulaire?.prenomLatin || '—' }}</td>
+                    <td>
+                      @if (d.scoreGlobal != null) {
+                        <span class="score-badge" [class]="getScoreClass(d.scoreGlobal)">
+                          {{ (d.scoreGlobal * 100).toFixed(0) }}%
+                        </span>
+                      } @else { — }
+                    </td>
+                    <td class="date-cell">{{ d.dateSoumission | date:'dd/MM/yyyy HH:mm' }}</td>
+                    <td>
+                      <span class="temps-val" [class]="getPrioriteClass(d.dateSoumission)">
+                        {{ getTempsAttente(d.dateSoumission) }}
+                      </span>
+                    </td>
+                    <td>
+                      <span class="prio-badge" [class]="getPrioriteClass(d.dateSoumission)">
+                        @if (getPrioriteClass(d.dateSoumission) === 'prio-haute')   { Urgente }
+                        @else if (getPrioriteClass(d.dateSoumission) === 'prio-moyenne') { Normale }
+                        @else { Faible }
+                      </span>
+                    </td>
+                    <td>
+                      <div class="btn-group">
+                        <button class="btn-voir" [class.btn-reduire]="expandedId === d.id"
+                                (click)="toggleDossier(d.id)">
+                          {{ expandedId === d.id ? 'Réduire ▲' : 'Voir ▼' }}
+                        </button>
+                        <a [routerLink]="['/agent/dossier', d.id]" class="btn-analyser">
+                          Analyser →
+                        </a>
+                      </div>
+                    </td>
+                  </tr>
+
+                  <!-- Panneau expandable -->
+                  @if (expandedId === d.id) {
+                    <tr class="detail-row">
+                      <td colspan="9">
+                        <div class="detail-panel">
+
+                          <div class="detail-columns">
+
+                            <!-- Colonne gauche : infos + données extraites -->
+                            <div class="detail-left">
+
+                              <!-- Informations dossier -->
+                              <div class="detail-section">
+                                <div class="detail-section-title">Informations soumises</div>
+                                <div class="detail-grid">
+                                  <div class="detail-item">
+                                    <span class="detail-label">Nom latin</span>
+                                    <span class="detail-val">{{ d.donneesFormulaire?.nomLatin }}</span>
+                                  </div>
+                                  <div class="detail-item">
+                                    <span class="detail-label">Prénom latin</span>
+                                    <span class="detail-val">{{ d.donneesFormulaire?.prenomLatin }}</span>
+                                  </div>
+                                  <div class="detail-item">
+                                    <span class="detail-label">Date naissance</span>
+                                    <span class="detail-val">{{ d.donneesFormulaire?.dateNaissance }}</span>
+                                  </div>
+                                  <div class="detail-item">
+                                    <span class="detail-label">NIN</span>
+                                    <span class="detail-val">{{ d.donneesFormulaire?.numeroIdentite }}</span>
+                                  </div>
+                                </div>
+                              </div>
+
+                              <!-- Données extraites IA -->
+                              @if (d.resultatAnalyseIa?.donneesExtraites) {
+                                <div class="detail-section">
+                                  <div class="detail-section-title">Données extraites OCR</div>
+                                  <div class="detail-grid">
+                                    <div class="detail-item">
+                                      <span class="detail-label">Nom extrait</span>
+                                      <span class="detail-val"
+                                            [class.mismatch]="d.resultatAnalyseIa!.donneesExtraites!.nomLatin !== d.donneesFormulaire?.nomLatin">
+                                        {{ d.resultatAnalyseIa!.donneesExtraites!.nomLatin }}
+                                      </span>
+                                    </div>
+                                    <div class="detail-item">
+                                      <span class="detail-label">Prénom extrait</span>
+                                      <span class="detail-val">
+                                        {{ d.resultatAnalyseIa!.donneesExtraites!.prenomLatin }}
+                                      </span>
+                                    </div>
+                                    <div class="detail-item">
+                                      <span class="detail-label">NIN extrait</span>
+                                      <span class="detail-val"
+                                            [class.mismatch]="d.resultatAnalyseIa!.donneesExtraites!.numeroIdentite !== d.donneesFormulaire?.numeroIdentite">
+                                        {{ d.resultatAnalyseIa!.donneesExtraites!.numeroIdentite }}
+                                      </span>
+                                    </div>
+                                    <div class="detail-item">
+                                      <span class="detail-label">Confiance OCR</span>
+                                      <span class="detail-val">
+                                        {{ (d.resultatAnalyseIa!.donneesExtraites!.confianceOcr * 100).toFixed(0) }}%
+                                      </span>
+                                    </div>
+                                    <div class="detail-item">
+                                      <span class="detail-label">Expiration</span>
+                                      <span class="detail-val">
+                                        {{ d.resultatAnalyseIa!.donneesExtraites!.dateExpiration }}
+                                      </span>
+                                    </div>
+                                    <div class="detail-item">
+                                      <span class="detail-label">Nationalité</span>
+                                      <span class="detail-val">
+                                        {{ d.resultatAnalyseIa!.donneesExtraites!.nationalite }}
+                                      </span>
+                                    </div>
+                                  </div>
+                                </div>
+                              }
+
+                            </div>
+
+                            <!-- Colonne droite : scores + anomalies -->
+                            <div class="detail-right">
+
+                              <!-- Scores IA -->
+                              @if (d.resultatAnalyseIa) {
+                                <div class="detail-section">
+                                  <div class="detail-section-title">Scores IA</div>
+                                  <div class="scores-list">
+                                    <div class="score-row">
+                                      <span class="score-row-label">Confiance globale</span>
+                                      <div class="score-bar-wrap">
+                                        <div class="score-bar">
+                                          <div class="score-fill"
+                                               [style.width]="(d.resultatAnalyseIa.scoreConfianceGlobal * 100) + '%'"
+                                               [class.fill-green]="d.resultatAnalyseIa.scoreConfianceGlobal >= 0.75"
+                                               [class.fill-orange]="d.resultatAnalyseIa.scoreConfianceGlobal >= 0.40 && d.resultatAnalyseIa.scoreConfianceGlobal < 0.75"
+                                               [class.fill-red]="d.resultatAnalyseIa.scoreConfianceGlobal < 0.40">
+                                          </div>
+                                        </div>
+                                        <span class="score-pct">{{ (d.resultatAnalyseIa.scoreConfianceGlobal * 100).toFixed(0) }}%</span>
+                                      </div>
+                                    </div>
+                                    <div class="score-row">
+                                      <span class="score-row-label">Similarité faciale</span>
+                                      <div class="score-bar-wrap">
+                                        <div class="score-bar">
+                                          <div class="score-fill"
+                                               [style.width]="(d.resultatAnalyseIa.scoreSimilariteFaciale * 100) + '%'"
+                                               [class.fill-green]="d.resultatAnalyseIa.scoreSimilariteFaciale >= 0.75"
+                                               [class.fill-orange]="d.resultatAnalyseIa.scoreSimilariteFaciale >= 0.40 && d.resultatAnalyseIa.scoreSimilariteFaciale < 0.75"
+                                               [class.fill-red]="d.resultatAnalyseIa.scoreSimilariteFaciale < 0.40">
+                                          </div>
+                                        </div>
+                                        <span class="score-pct">{{ (d.resultatAnalyseIa.scoreSimilariteFaciale * 100).toFixed(0) }}%</span>
+                                      </div>
+                                    </div>
+                                    <div class="score-row">
+                                      <span class="score-row-label">Vérification données</span>
+                                      <div class="score-bar-wrap">
+                                        <div class="score-bar">
+                                          <div class="score-fill"
+                                               [style.width]="(d.resultatAnalyseIa.scoreVerification * 100) + '%'"
+                                               [class.fill-green]="d.resultatAnalyseIa.scoreVerification >= 0.75"
+                                               [class.fill-orange]="d.resultatAnalyseIa.scoreVerification >= 0.40 && d.resultatAnalyseIa.scoreVerification < 0.75"
+                                               [class.fill-red]="d.resultatAnalyseIa.scoreVerification < 0.40">
+                                          </div>
+                                        </div>
+                                        <span class="score-pct">{{ (d.resultatAnalyseIa.scoreVerification * 100).toFixed(0) }}%</span>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+
+                                <!-- Anomalies -->
+                                <div class="detail-section">
+                                  <div class="detail-section-title">
+                                    Anomalies
+                                    @if (d.resultatAnalyseIa.anomalies?.length) {
+                                      <span class="anom-count">{{ d.resultatAnalyseIa.anomalies.length }}</span>
+                                    }
+                                  </div>
+                                  @if (!d.resultatAnalyseIa.anomalies?.length) {
+                                    <div class="no-anomalies">✅ Aucune anomalie</div>
+                                  } @else {
+                                    <div class="anomalies-list">
+                                      @for (a of d.resultatAnalyseIa.anomalies; track a.code) {
+                                        <div class="anomalie-item" [class]="getSeveriteClass(a.severite)">
+                                          <div class="anom-header">
+                                            <span class="anom-sev">{{ a.severite }}</span>
+                                            <span class="anom-code">{{ a.code }}</span>
+                                          </div>
+                                          <p class="anom-desc">{{ a.description }}</p>
+                                          @if (a.valeurAttendue) {
+                                            <div class="anom-vals">
+                                              <span>Attendu : <strong>{{ a.valeurAttendue }}</strong></span>
+                                              <span>Trouvé : <strong>{{ a.valeurTrouvee }}</strong></span>
+                                            </div>
+                                          }
+                                        </div>
+                                      }
+                                    </div>
+                                  }
+                                </div>
+                              }
+
+                            </div>
+                          </div>
+
+                          <!-- Zone de décision -->
+                          <div class="decision-zone">
+
+                            @if (showMotifFor !== d.id) {
+                              <div class="action-btns">
+                                <button class="btn-valider"
+                                        (click)="valider(d)"
+                                        [disabled]="actionLoading === d.id">
+                                  {{ actionLoading === d.id ? 'Traitement…' : 'Valider' }}
+                                </button>
+                                <button class="btn-rejeter"
+                                        (click)="demanderMotif(d)"
+                                        [disabled]="actionLoading === d.id">
+                                  Rejeter
+                                </button>
+                                <button class="btn-complements"
+                                        (click)="demanderMotif(d)"
+                                        [disabled]="actionLoading === d.id">
+                                  Demander compléments
+                                </button>
+                              </div>
+                            }
+
+                            @if (showMotifFor === d.id) {
+                              <div class="motif-input-zone">
+
+                                <!-- Liste déroulante -->
+                                <div class="motif-select-wrap">
+                                  <label class="motif-label">Motif *</label>
+                                  <select class="motif-select" [(ngModel)]="motifSelectionne">
+                                    <option value="">— Sélectionner un motif —</option>
+                                    @for (m of MOTIFS_REJET; track m.code) {
+                                      <option [value]="m.code">[{{ m.code }}] {{ m.label }}</option>
+                                    }
+                                  </select>
+                                </div>
+
+                                <!-- Champ libre (toujours visible si "Autre", optionnel sinon) -->
+                                @if (motifSelectionne === '00') {
+                                  <textarea class="motif-textarea"
+                                            [(ngModel)]="motifLibre"
+                                            placeholder="Précisez le motif..."
+                                            rows="2">
+      </textarea>
+                                } @else if (motifSelectionne) {
+                                  <textarea class="motif-textarea optional"
+                                            [(ngModel)]="motifLibre"
+                                            placeholder="Précision complémentaire (optionnel)..."
+                                            rows="1">
+      </textarea>
+                                }
+
+                                <div class="motif-actions">
+                                  <button class="btn-confirm-reject"
+                                          (click)="rejeter(d)"
+                                          [disabled]="actionLoading === d.id || !motifSelectionne">
+                                    Confirmer le rejet
+                                  </button>
+                                  <button class="btn-confirm-compl"
+                                          (click)="demanderComplements(d)"
+                                          [disabled]="actionLoading === d.id || !motifSelectionne">
+                                    Demander les compléments
+                                  </button>
+                                  <button class="btn-cancel-motif" (click)="showMotifFor = null">
+                                    Annuler
+                                  </button>
+                                </div>
+                              </div>
+                            }
+
+                          </div>
+
+                        </div>
+                      </td>
+                    </tr>
+                  }
+
+                }
+              </tbody>
+            </table>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- ══ SECTION : STATS ══ -->
+    @if (activeSection === 'stats') {
+      <div class="content">
+        <div class="stats-grid">
+
+          <div class="stat-card stat-clickable" (click)="filtrerParStat('enAttente')"
+               [class.stat-active]="filtreActif === 'enAttente'">
+            <div class="stat-icon s-orange">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+            </div>
+            <div class="stat-info">
+              <div class="stat-val">{{ stats.enAttente }}</div>
+              <div class="stat-label">En attente de traitement</div>
+              <div class="stat-action">Voir les dossiers →</div>
+            </div>
+          </div>
+
+          <div class="stat-card stat-clickable" (click)="filtrerParStat('valideesAujourdHui')"
+               [class.stat-active]="filtreActif === 'valideesAujourdHui'">
+            <div class="stat-icon s-blue">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2"/>
+                <line x1="16" y1="2" x2="16" y2="6"/>
+                <line x1="8" y1="2" x2="8" y2="6"/>
+                <line x1="3" y1="10" x2="21" y2="10"/>
+              </svg>
+            </div>
+            <div class="stat-info">
+              <div class="stat-val">{{ stats.traiteesAujourdhui }}</div>
+              <div class="stat-label">Traitées aujourd'hui</div>
+              <div class="stat-action">Voir les dossiers →</div>
+            </div>
+          </div>
+
+          <div class="stat-card stat-clickable" (click)="filtrerParStat('valideesTotal')"
+               [class.stat-active]="filtreActif === 'valideesTotal'">
+            <div class="stat-icon s-green">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            </div>
+            <div class="stat-info">
+              <div class="stat-val">{{ stats.valideesTotal }}</div>
+              <div class="stat-label">Dossiers validés (total)</div>
+              <div class="stat-action">Voir les dossiers →</div>
+            </div>
+          </div>
+
+          <div class="stat-card stat-clickable" (click)="filtrerParStat('rejeteesTotal')"
+               [class.stat-active]="filtreActif === 'rejeteesTotal'">
+            <div class="stat-icon s-red">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="15" y1="9" x2="9" y2="15"/>
+                <line x1="9" y1="9" x2="15" y2="15"/>
+              </svg>
+            </div>
+            <div class="stat-info">
+              <div class="stat-val">{{ stats.rejeteesTotal }}</div>
+              <div class="stat-label">Dossiers rejetés (total)</div>
+              <div class="stat-action">Voir les dossiers →</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon s-blue">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12 6 12 12 16 14"/>
+              </svg>
+            </div>
+            <div class="stat-info">
+              <div class="stat-val">{{ stats.tempsMoyen }}s</div>
+              <div class="stat-label">Temps moyen analyse IA</div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Résultats filtrés inline -->
+        @if (filtreActif) {
+          <div class="section-card">
+            <div class="section-title-row">
+              <div class="section-title">
+                @if (filtreActif === 'enAttente')          { Dossiers en attente }
+                @else if (filtreActif === 'valideesAujourdHui') { Traitées aujourd'hui }
+                @else if (filtreActif === 'valideesTotal') { Dossiers validés }
+                @else if (filtreActif === 'rejeteesTotal') { Dossiers rejetés }
+                — {{ dossiersFiltresStats.length }} résultat(s)
+              </div>
+              <button class="btn-refresh" (click)="resetFiltreStat()">× Fermer</button>
+            </div>
+
+            @if (loadingHistorique) {
+              <div class="loading-row"><div class="mini-spinner"></div> Chargement...</div>
+            } @else if (dossiersFiltresStats.length === 0) {
+              <div class="empty-row">
+                <div class="empty-icon">📂</div>
+                <div>Aucun dossier pour ce filtre.</div>
+              </div>
+            } @else {
+              <table class="demandes-table">
+                <thead><tr>
+                  <th>#</th>
+                  <th>N° Dossier</th>
+                  <th>Nom</th>
+                  <th>Prénom</th>
+                  <th>Score IA</th>
+                  <th>Date</th>
+                  <th>Statut</th>
+                  <th></th>
+                </tr></thead>
+                <tbody>
+                  @for (d of dossiersFiltresStats; track d.id; let i = $index) {
+                    <tr>
+                      <td>{{ i + 1 }}</td>
+                      <td class="num-col">{{ d.numeroSuivi }}</td>
+                      <td>{{ d.donneesFormulaire?.nomLatin || '—' }}</td>
+                      <td>{{ d.donneesFormulaire?.prenomLatin || '—' }}</td>
+                      <td>
+                        @if (d.scoreGlobal != null) {
+                          <span class="score-badge" [class]="getScoreClass(d.scoreGlobal)">
+                            {{ (d.scoreGlobal * 100).toFixed(0) }}%
+                          </span>
+                        } @else { — }
+                      </td>
+                      <td class="date-cell">{{ d.dateSoumission | date:'dd/MM/yyyy' }}</td>
+                      <td>
+                        <span class="etat-badge-hist" [class]="getHistEtatClass(d.statut)">
+                          {{ getStatutLabel(d.statut) }}
+                        </span>
+                      </td>
+                      <td>
+                        <a [routerLink]="['/agent/dossier', d.id]" class="btn-voir">Voir →</a>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            }
+          </div>
+        }
+
+      </div>
+    }
+
+    @if (activeSection === 'historique') {
+      <div class="content">
+        <div class="section-card">
+          <div class="section-title-row">
+            <div class="section-title">Historique des dossiers traités</div>
+          </div>
+
+          <!-- Recherche -->
+          <div class="search-bar">
+            <div class="search-input-wrap">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#95a5a6" stroke-width="2">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <input type="text"
+                     [(ngModel)]="searchHistorique"
+                     (input)="filtrerHistorique()"
+                     placeholder="Rechercher par N° dossier, nom, prénom..."/>
+              @if (searchHistorique) {
+                <button class="search-clear" (click)="searchHistorique=''; filtrerHistorique()">×</button>
+              }
+            </div>
+            <div class="search-result-count">
+              {{ historiqueFiltred.length }} / {{ historique.length }} dossier(s)
+            </div>
+          </div>
+
+          @if (loadingHistorique) {
+            <div class="loading-row">
+              <div class="mini-spinner"></div> Chargement de l'historique...
+            </div>
+          } @else if (historiqueFiltred.length === 0) {
+            <div class="empty-row">
+              <div class="empty-icon">📂</div>
+              <div>Aucun dossier dans l'historique.</div>
+            </div>
+          } @else {
+            <table class="demandes-table">
+              <thead>
+              <tr>
+                <th>#</th>
+                <th>N° Dossier</th>
+                <th>Nom</th>
+                <th>Prénom</th>
+                <th>Score IA</th>
+                <th>Soumis le</th>
+                <th>Traité le</th>
+                <th>Statut final</th>
+                <th>Détail</th>
+              </tr>
+              </thead>
+              <tbody>
+                @for (d of historiqueFiltred; track d.id; let i = $index) {
+                  <tr>
+                    <td>{{ i + 1 }}</td>
+                    <td class="num-col">{{ d.numeroSuivi }}</td>
+                    <td>{{ d.donneesFormulaire?.nomLatin || '—' }}</td>
+                    <td>{{ d.donneesFormulaire?.prenomLatin || '—' }}</td>
+                    <td>
+                      @if (d.scoreGlobal != null) {
+                        <span class="score-badge" [class]="getScoreClass(d.scoreGlobal)">
+                      {{ (d.scoreGlobal * 100).toFixed(0) }}%
+                    </span>
+                      } @else { — }
+                    </td>
+                    <td class="date-cell">{{ d.dateSoumission | date:'dd/MM/yyyy' }}</td>
+                    <td class="date-cell">
+                      {{ d.dateTraitement ? (d.dateTraitement | date:'dd/MM/yyyy HH:mm') : '—' }}
+                    </td>
+                    <td>
+                  <span class="etat-badge-hist" [class]="getHistEtatClass(d.statut)">
+                    {{ getStatutLabel(d.statut) }}
+                  </span>
+                    </td>
+                    <td>
+                      <a [routerLink]="['/agent/dossier', d.id]" class="btn-voir">
+                        Voir →
+                      </a>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        </div>
+      </div>
+    }
+
+  </div>
+</div>

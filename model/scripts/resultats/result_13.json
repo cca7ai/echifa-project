@@ -1,0 +1,120 @@
+{
+  "dossier_id": "TEST-1779287760",
+  "success": true,
+  "face_detection": {
+    "face_detected": true,
+    "confidence": 0.9987769722938538,
+    "bbox": [
+      67.92520141601562,
+      32.86518859863281,
+      569.085205078125,
+      641.9685668945312
+    ]
+  },
+  "classification": {
+    "predicted_type": "carte_identite",
+    "confidence": 0.8493542075157166,
+    "matches_declared": false
+  },
+  "extracted_data": {
+    "nom": "AHERI",
+    "prenom": "Reem Al",
+    "date_naissance": null,
+    "numero_identite": "PALZAHER",
+    "nationalite": null,
+    "date_expiration": null,
+    "lieu_naissance": null,
+    "sexe": null
+  },
+  "face_match_score": 0.8746833205223083,
+  "verification_score": 0.7340909090909091,
+  "global_confidence_score": 0.6458799116719853,
+  "decision_flag": "manual_review",
+  "anomalies": [
+    {
+      "field": "photo_quality",
+      "type": "low_quality",
+      "message": "Résolution trop faible: 160x160 (minimum: 200x200)",
+      "severity": "medium"
+    },
+    {
+      "field": "document_quality",
+      "type": "low_quality",
+      "message": "Image surexposée (231/255)",
+      "severity": "medium"
+    },
+    {
+      "field": "document_type",
+      "type": "mismatch",
+      "message": "Type déclaré 'passeport' ≠ type détecté 'carte_identite' (confiance: 85%)",
+      "severity": "medium"
+    },
+    {
+      "field": "nationalite",
+      "type": "one_missing",
+      "message": "Champ 'nationalite' présent dans formulaire mais absent dans document",
+      "severity": "medium"
+    },
+    {
+      "field": "nom",
+      "type": "close_match",
+      "message": "Légère différence pour 'nom': 'AHERI' (document) vs 'Al-Zaheri' (formulaire)",
+      "severity": "low"
+    },
+    {
+      "field": "date_naissance",
+      "type": "one_missing",
+      "message": "Champ 'date_naissance' présent dans formulaire mais absent dans document",
+      "severity": "medium"
+    },
+    {
+      "field": "prenom",
+      "type": "close_match",
+      "message": "Légère différence pour 'prenom': 'Reem Al' (document) vs 'Reem' (formulaire)",
+      "severity": "low"
+    },
+    {
+      "field": "numero_identite",
+      "type": "mismatch",
+      "message": "Incohérence pour 'numero_identite': 'PALZAHER' (document) ≠ 'I56Q12345' (formulaire)",
+      "severity": "high"
+    },
+    {
+      "field": "numero_identite",
+      "type": "one_missing",
+      "message": "Champ 'numero_identite' présent dans document mais absent dans CNAS",
+      "severity": "medium"
+    },
+    {
+      "field": "prenom",
+      "type": "close_match",
+      "message": "Légère différence pour 'prenom': 'Reem Al' (document) vs 'REEM' (CNAS)",
+      "severity": "low"
+    },
+    {
+      "field": "nom",
+      "type": "close_match",
+      "message": "Légère différence pour 'nom': 'AHERI' (document) vs 'AL-ZAHERI' (CNAS)",
+      "severity": "low"
+    },
+    {
+      "field": "date_naissance",
+      "type": "one_missing",
+      "message": "Champ 'date_naissance' présent dans CNAS mais absent dans document",
+      "severity": "medium"
+    },
+    {
+      "field": "nationalite",
+      "type": "one_missing",
+      "message": "Champ 'nationalite' présent dans formulaire mais absent dans CNAS",
+      "severity": "medium"
+    },
+    {
+      "field": "numero_identite",
+      "type": "one_missing",
+      "message": "Champ 'numero_identite' présent dans formulaire mais absent dans CNAS",
+      "severity": "medium"
+    }
+  ],
+  "processing_time_ms": 37523.30183982849
+}

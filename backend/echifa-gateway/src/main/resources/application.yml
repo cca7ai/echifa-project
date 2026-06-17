@@ -1,0 +1,77 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: echifa-gateway
+  profiles:
+    active: default
+  cloud:
+    gateway:
+      routes:
+        - id: auth-service
+          uri: http://localhost:8082
+          predicates:
+            - Path=/api/auth/**
+        - id: ingestion-service
+          uri: http://localhost:8083
+          predicates:
+            - Path=/api/demandes/**
+        - id: validation-service
+          uri: http://localhost:8084
+          predicates:
+            - Path=/api/agent/**,/api/admin/**
+        - id: notification-service
+          uri: http://localhost:8085
+          predicates:
+            - Path=/api/notifications/**
+        - id: audit-service
+          uri: http://localhost:8086
+          predicates:
+            - Path=/api/audit/**
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins:
+              - "http://localhost:4200"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - PATCH
+              - DELETE
+              - OPTIONS
+            allowedHeaders:
+              - "*"
+            exposedHeaders:
+              - "Authorization"
+            allowCredentials: true
+            maxAge: 3600
+    # Disable Spring Cloud hostname lookup (avoids "Cannot determine local hostname" warning)
+    inetutils:
+      use-only-site-local-interfaces: true
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password: echifa_redis_2024
+      repositories:
+        # Gateway uses Redis for rate-limiting/sessions only — no Redis repositories needed.
+        # Disables "Multiple Spring Data modules found" warning.
+        enabled: false
+
+jwt:
+  secret: echifa-jwt-secret-key-must-be-at-least-256-bits-long-for-hs256
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway

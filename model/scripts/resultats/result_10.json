@@ -1,0 +1,120 @@
+{
+  "dossier_id": "TEST-1779287606",
+  "success": true,
+  "face_detection": {
+    "face_detected": true,
+    "confidence": 0.9994275569915771,
+    "bbox": [
+      88.4151382446289,
+      14.116878509521484,
+      600.6243286132812,
+      629.6631469726562
+    ]
+  },
+  "classification": {
+    "predicted_type": "carte_identite",
+    "confidence": 0.8477595448493958,
+    "matches_declared": false
+  },
+  "extracted_data": {
+    "nom": "OOSHI",
+    "prenom": "Saeed Al",
+    "date_naissance": null,
+    "numero_identite": "P84L00H1",
+    "nationalite": null,
+    "date_expiration": null,
+    "lieu_naissance": null,
+    "sexe": null
+  },
+  "face_match_score": 0.8878686428070068,
+  "verification_score": 0.6743761140819964,
+  "global_confidence_score": 0.5943584724607315,
+  "decision_flag": "manual_review",
+  "anomalies": [
+    {
+      "field": "photo_quality",
+      "type": "low_quality",
+      "message": "Résolution trop faible: 160x160 (minimum: 200x200)",
+      "severity": "medium"
+    },
+    {
+      "field": "document_quality",
+      "type": "low_quality",
+      "message": "Image surexposée (232/255)",
+      "severity": "medium"
+    },
+    {
+      "field": "document_type",
+      "type": "mismatch",
+      "message": "Type déclaré 'passeport' ≠ type détecté 'carte_identite' (confiance: 85%)",
+      "severity": "medium"
+    },
+    {
+      "field": "nationalite",
+      "type": "one_missing",
+      "message": "Champ 'nationalite' présent dans formulaire mais absent dans document",
+      "severity": "medium"
+    },
+    {
+      "field": "nom",
+      "type": "mismatch",
+      "message": "Incohérence pour 'nom': 'OOSHI' (document) ≠ 'AL-BALOOSH' (formulaire)",
+      "severity": "high"
+    },
+    {
+      "field": "date_naissance",
+      "type": "one_missing",
+      "message": "Champ 'date_naissance' présent dans formulaire mais absent dans document",
+      "severity": "medium"
+    },
+    {
+      "field": "prenom",
+      "type": "close_match",
+      "message": "Légère différence pour 'prenom': 'Saeed Al' (document) vs 'SAEED' (formulaire)",
+      "severity": "low"
+    },
+    {
+      "field": "numero_identite",
+      "type": "mismatch",
+      "message": "Incohérence pour 'numero_identite': 'P84L00H1' (document) ≠ 'L78I23456' (formulaire)",
+      "severity": "high"
+    },
+    {
+      "field": "numero_identite",
+      "type": "one_missing",
+      "message": "Champ 'numero_identite' présent dans document mais absent dans CNAS",
+      "severity": "medium"
+    },
+    {
+      "field": "prenom",
+      "type": "close_match",
+      "message": "Légère différence pour 'prenom': 'Saeed Al' (document) vs 'SAEED' (CNAS)",
+      "severity": "low"
+    },
+    {
+      "field": "nom",
+      "type": "mismatch",
+      "message": "Incohérence pour 'nom': 'OOSHI' (document) ≠ 'AL-BALOOSH' (CNAS)",
+      "severity": "high"
+    },
+    {
+      "field": "date_naissance",
+      "type": "one_missing",
+      "message": "Champ 'date_naissance' présent dans CNAS mais absent dans document",
+      "severity": "medium"
+    },
+    {
+      "field": "nationalite",
+      "type": "one_missing",
+      "message": "Champ 'nationalite' présent dans formulaire mais absent dans CNAS",
+      "severity": "medium"
+    },
+    {
+      "field": "numero_identite",
+      "type": "one_missing",
+      "message": "Champ 'numero_identite' présent dans formulaire mais absent dans CNAS",
+      "severity": "medium"
+    }
+  ],
+  "processing_time_ms": 38113.688945770264
+}

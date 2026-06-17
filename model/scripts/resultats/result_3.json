@@ -1,0 +1,114 @@
+{
+  "dossier_id": "TEST-1779288729",
+  "success": true,
+  "face_detection": {
+    "face_detected": true,
+    "confidence": 0.9993895292282104,
+    "bbox": [
+      135.0770263671875,
+      93.66775512695312,
+      514.1279907226562,
+      572.9666748046875
+    ]
+  },
+  "classification": {
+    "predicted_type": "permis_conduire",
+    "confidence": 0.7771735191345215,
+    "matches_declared": false
+  },
+  "extracted_data": {
+    "nom": "HIMI",
+    "prenom": "Haled Al                   4",
+    "date_naissance": null,
+    "numero_identite": "PHA5HIMI",
+    "nationalite": null,
+    "date_expiration": null,
+    "lieu_naissance": null,
+    "sexe": null
+  },
+  "face_match_score": 0.8518615365028381,
+  "verification_score": 0.6897727272727272,
+  "global_confidence_score": 0.5811167219552127,
+  "decision_flag": "manual_review",
+  "anomalies": [
+    {
+      "field": "photo_quality",
+      "type": "low_quality",
+      "message": "Résolution trop faible: 160x160 (minimum: 200x200)",
+      "severity": "medium"
+    },
+    {
+      "field": "document_type",
+      "type": "mismatch",
+      "message": "Type déclaré 'passeport' ≠ type détecté 'permis_conduire' (confiance: 78%)",
+      "severity": "medium"
+    },
+    {
+      "field": "nationalite",
+      "type": "one_missing",
+      "message": "Champ 'nationalite' présent dans formulaire mais absent dans document",
+      "severity": "medium"
+    },
+    {
+      "field": "nom",
+      "type": "close_match",
+      "message": "Légère différence pour 'nom': 'HIMI' (document) vs 'AL-HASHIMI' (formulaire)",
+      "severity": "low"
+    },
+    {
+      "field": "numero_identite",
+      "type": "mismatch",
+      "message": "Incohérence pour 'numero_identite': 'PHA5HIMI' (document) ≠ 'Y34B67890' (formulaire)",
+      "severity": "high"
+    },
+    {
+      "field": "prenom",
+      "type": "mismatch",
+      "message": "Incohérence pour 'prenom': 'Haled Al                   4' (document) ≠ 'KHALED' (formulaire)",
+      "severity": "high"
+    },
+    {
+      "field": "date_naissance",
+      "type": "one_missing",
+      "message": "Champ 'date_naissance' présent dans formulaire mais absent dans document",
+      "severity": "medium"
+    },
+    {
+      "field": "nom",
+      "type": "close_match",
+      "message": "Légère différence pour 'nom': 'HIMI' (document) vs 'AL-HASHIMI' (CNAS)",
+      "severity": "low"
+    },
+    {
+      "field": "prenom",
+      "type": "mismatch",
+      "message": "Incohérence pour 'prenom': 'Haled Al                   4' (document) ≠ 'KHALED' (CNAS)",
+      "severity": "high"
+    },
+    {
+      "field": "date_naissance",
+      "type": "one_missing",
+      "message": "Champ 'date_naissance' présent dans CNAS mais absent dans document",
+      "severity": "medium"
+    },
+    {
+      "field": "numero_identite",
+      "type": "one_missing",
+      "message": "Champ 'numero_identite' présent dans document mais absent dans CNAS",
+      "severity": "medium"
+    },
+    {
+      "field": "nationalite",
+      "type": "one_missing",
+      "message": "Champ 'nationalite' présent dans formulaire mais absent dans CNAS",
+      "severity": "medium"
+    },
+    {
+      "field": "numero_identite",
+      "type": "one_missing",
+      "message": "Champ 'numero_identite' présent dans formulaire mais absent dans CNAS",
+      "severity": "medium"
+    }
+  ],
+  "processing_time_ms": 36054.02755737305
+}

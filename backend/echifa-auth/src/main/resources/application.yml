@@ -1,0 +1,36 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: echifa-auth
+  data:
+    mongodb:
+      uri: mongodb://echifa_app:echifa_app_2024@localhost:27017/echifa_db
+      auto-index-creation: false
+    redis:
+      host: localhost
+      port: 6379
+      password: echifa_redis_2024
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+
+jwt:
+  secret: echifa-jwt-secret-key-must-be-at-least-256-bits-long-for-hs256
+  expiration-ms: 86400000
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

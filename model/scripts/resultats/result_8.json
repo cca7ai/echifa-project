@@ -1,0 +1,132 @@
+{
+  "dossier_id": "TEST-1779287519",
+  "success": true,
+  "face_detection": {
+    "face_detected": true,
+    "confidence": 0.9997492432594299,
+    "bbox": [
+      80.56404113769531,
+      29.71201515197754,
+      571.3665161132812,
+      612.3521728515625
+    ]
+  },
+  "classification": {
+    "predicted_type": "carte_identite",
+    "confidence": 0.9415311813354492,
+    "matches_declared": false
+  },
+  "extracted_data": {
+    "nom": "MSI",
+    "prenom": "Majid Al",
+    "date_naissance": null,
+    "numero_identite": "PHAN1",
+    "nationalite": "J10",
+    "date_expiration": null,
+    "lieu_naissance": null,
+    "sexe": null
+  },
+  "face_match_score": 0.8475119471549988,
+  "verification_score": 0.6821367521367522,
+  "global_confidence_score": 0.6075931824665248,
+  "decision_flag": "manual_review",
+  "anomalies": [
+    {
+      "field": "photo_quality",
+      "type": "low_quality",
+      "message": "Résolution trop faible: 160x160 (minimum: 200x200)",
+      "severity": "medium"
+    },
+    {
+      "field": "document_quality",
+      "type": "low_quality",
+      "message": "Image surexposée (232/255)",
+      "severity": "medium"
+    },
+    {
+      "field": "document_type",
+      "type": "mismatch",
+      "message": "Type déclaré 'passeport' ≠ type détecté 'carte_identite' (confiance: 94%)",
+      "severity": "medium"
+    },
+    {
+      "field": "nationalite",
+      "type": "mismatch",
+      "message": "Incohérence pour 'nationalite': 'J10' (document) ≠ 'United Arab Emirates' (formulaire)",
+      "severity": "medium"
+    },
+    {
+      "field": "nom",
+      "type": "close_match",
+      "message": "Légère différence pour 'nom': 'MSI' (document) vs 'Al-Shamsi' (formulaire)",
+      "severity": "low"
+    },
+    {
+      "field": "date_naissance",
+      "type": "one_missing",
+      "message": "Champ 'date_naissance' présent dans formulaire mais absent dans document",
+      "severity": "medium"
+    },
+    {
+      "field": "prenom",
+      "type": "mismatch",
+      "message": "Incohérence pour 'prenom': 'Majid Al' (document) ≠ 'MAJOD' (formulaire)",
+      "severity": "high"
+    },
+    {
+      "field": "numero_identite",
+      "type": "mismatch",
+      "message": "Incohérence pour 'numero_identite': 'PHAN1' (document) ≠ 'Q34G56789' (formulaire)",
+      "severity": "high"
+    },
+    {
+      "field": "nationalite",
+      "type": "one_missing",
+      "message": "Champ 'nationalite' présent dans document mais absent dans CNAS",
+      "severity": "medium"
+    },
+    {
+      "field": "nom",
+      "type": "close_match",
+      "message": "Légère différence pour 'nom': 'MSI' (document) vs 'AL-SHAMSI' (CNAS)",
+      "severity": "low"
+    },
+    {
+      "field": "date_naissance",
+      "type": "one_missing",
+      "message": "Champ 'date_naissance' présent dans CNAS mais absent dans document",
+      "severity": "medium"
+    },
+    {
+      "field": "prenom",
+      "type": "close_match",
+      "message": "Légère différence pour 'prenom': 'Majid Al' (document) vs 'MAJID' (CNAS)",
+      "severity": "low"
+    },
+    {
+      "field": "numero_identite",
+      "type": "one_missing",
+      "message": "Champ 'numero_identite' présent dans document mais absent dans CNAS",
+      "severity": "medium"
+    },
+    {
+      "field": "nationalite",
+      "type": "one_missing",
+      "message": "Champ 'nationalite' présent dans formulaire mais absent dans CNAS",
+      "severity": "medium"
+    },
+    {
+      "field": "prenom",
+      "type": "mismatch",
+      "message": "Incohérence pour 'prenom': 'MAJOD' (formulaire) ≠ 'MAJID' (CNAS)",
+      "severity": "high"
+    },
+    {
+      "field": "numero_identite",
+      "type": "one_missing",
+      "message": "Champ 'numero_identite' présent dans formulaire mais absent dans CNAS",
+      "severity": "medium"
+    }
+  ],
+  "processing_time_ms": 39918.81561279297
+}

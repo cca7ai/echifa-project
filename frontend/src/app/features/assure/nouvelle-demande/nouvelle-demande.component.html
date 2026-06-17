@@ -1,0 +1,819 @@
+<div class="el-hanaa">
+
+  <!-- ══ SIDEBAR ══ -->
+  <aside class="sidebar">
+    <div class="sidebar-header">ESPACE E-CHIFA</div>
+    <div class="sidebar-user">
+      <div class="user-avatar">
+        <img src="assets/logo-cnas.png" alt="CNAS" onerror="this.style.display='none'"/>
+      </div>
+      <div class="user-name">{{ user?.nomComplet }}</div>
+    </div>
+    <nav class="sidebar-nav">
+      <a class="nav-item" routerLink="/dashboard"
+         routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+        Accueil
+      </a>
+      <div class="nav-group">
+        <div class="nav-item" [class.active]="isDemandeActive()" (click)="toggleMenu('demandes')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+          </svg>
+          Mes Demandes
+          <svg class="chevron" [class.open]="openMenu === 'demandes'" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </div>
+        @if (openMenu === 'demandes') {
+          <div class="nav-sub">
+            <a class="nav-sub-item active-sub" routerLink="/nouvelle-demande">Carte e-Chifa</a>
+          </div>
+        }
+      </div>
+      <div class="nav-item" [class.active]="activeSection === 'notifications'"
+           (click)="showSection('notifications')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        </svg>
+        Notifications
+        @if (unreadCount > 0) {
+          <span class="nav-badge">{{ unreadCount }}</span>
+        }
+      </div>
+      <button class="nav-item nav-logout" (click)="logout()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+          <polyline points="16 17 21 12 16 7"/>
+          <line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+        Déconnexion
+      </button>
+    </nav>
+  </aside>
+
+  <!-- ══ MAIN ══ -->
+  <div class="main">
+
+    <!-- Status banners -->
+    <div class="status-banners">
+      <div class="banner banner-pink">
+        <div class="banner-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="9 11 12 14 22 4"/>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+          </svg>
+        </div>
+        <div>
+          <div class="banner-label">MON STATUT</div>
+          <div class="banner-value">ACTIF</div>
+        </div>
+      </div>
+      <div class="banner banner-blue">
+        <div class="banner-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+        </div>
+        <div>
+          <div class="banner-label">PRISE EN CHARGE</div>
+          <div class="banner-value">80%</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+
+      <!-- ══ SECTION NOTIFICATIONS ══ -->
+      @if (activeSection === 'notifications') {
+        <div class="section-card">
+          <div class="section-title-row">
+            <div class="section-title">Mes Notifications.</div>
+            @if (unreadCount > 0) {
+              <button class="btn-read-all" (click)="marquerToutesLues()">
+                Tout marquer comme lu
+              </button>
+            }
+          </div>
+          @if (loadingNotifs) {
+            <div class="loading-row">
+              <div class="mini-spinner"></div> Chargement...
+            </div>
+          } @else if (notifications.length === 0) {
+            <div class="empty-row">Aucune notification pour le moment.</div>
+          } @else {
+            <div class="notif-list">
+              @for (notif of notifications; track notif.id) {
+                <div class="notif-item" [class.unread]="!notif.lue" (click)="marquerCommeLue(notif)">
+                  <span class="notif-icon-emoji">{{ getNotifIcon(notif.typeNotification) }}</span>
+                  <div class="notif-body">
+                    <p class="notif-contenu" [class.bold]="!notif.lue">{{ notif.contenu }}</p>
+                    <div class="notif-meta">
+                      @if (notif.numeroSuivi) {
+                        <span class="notif-suivi">{{ notif.numeroSuivi }}</span>
+                      }
+                      <span class="notif-date">{{ notif.dateEnvoi | date:'dd/MM/yyyy HH:mm' }}</span>
+                    </div>
+                  </div>
+                  <div class="notif-status">
+                    @if (!notif.lue) { <span class="unread-dot"></span> }
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      <!-- ══ SECTION DEMANDES ══ -->
+      @if (activeSection === 'demandes') {
+
+      @if (checkingExisting) {
+        <div class="section-card loading-row">
+          <div class="mini-spinner"></div> Vérification...
+        </div>
+
+      } @else if (aDemandeEnCours) {
+        <!-- ── Demande existante ── -->
+        <div class="section-card">
+          <div class="section-title">Demande de la carte virtuel E-CHIFA</div>
+          <div class="existing-notice">
+            <div class="notice-type">
+              <div class="notice-label">Type de demande en cours</div>
+              <div class="notice-message-red">IL existe une Demande carte e-Chifa :</div>
+              <div class="notice-message-teal">
+                Vous avez déjà effectué une demande de carte e-Chifa via le portail.<br/>
+                Veuillez suivre l'état de votre demande ci-dessous.
+              </div>
+            </div>
+          </div>
+          <div class="liste-section">
+            <div class="liste-title">Listes des demandes</div>
+            <table class="demandes-table">
+              <thead>
+                <tr>
+                  <th>#</th><th>N° Dossier</th><th>Nom</th><th>Prénom</th>
+                  <th>Date demande</th><th>État</th><th>Motif</th><th>Détail</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (d of demandesExistantes; track d.id; let i = $index) {
+
+                  <!-- Ligne principale -->
+                  <tr [class.row-expanded]="expandedId === d.id">
+                    <td>{{ i + 1 }}</td>
+                    <td class="num-col">{{ d.numeroSuivi }}</td>
+                    <td>{{ d.donneesFormulaire?.nomLatin || '—' }}</td>
+                    <td>{{ d.donneesFormulaire?.prenomLatin || '—' }}</td>
+                    <td>{{ d.dateSoumission | date:'dd/MM/yyyy' }}</td>
+                    <td><span class="etat-badge" [class]="getStatutClass(d.statut)">{{ getStatutLabel(d.statut) }}</span></td>
+                    <td>{{ d.motifRejet || '—' }}</td>
+                    <td>
+                      <button class="btn-voir" [class.btn-reduire]="expandedId === d.id"
+                              (click)="toggleDemande(d.id)">
+                        {{ expandedId === d.id ? 'Réduire ▲' : 'Voir ▼' }}
+                      </button>
+                    </td>
+                  </tr>
+
+                  <!-- Ligne détail expandable -->
+                  @if (expandedId === d.id) {
+                    <tr class="detail-row">
+                      <td colspan="8">
+                        <div class="detail-panel">
+
+                          <!-- Informations du dossier -->
+                          <div class="detail-section">
+                            <div class="detail-section-title">Informations du dossier</div>
+                            <div class="detail-grid">
+                              <div class="detail-item">
+                                <span class="detail-label">Nom latin</span>
+                                <span class="detail-val">{{ d.donneesFormulaire?.nomLatin || '—' }}</span>
+                              </div>
+                              <div class="detail-item">
+                                <span class="detail-label">Nom arabe</span>
+                                <span class="detail-val" dir="rtl">{{ d.donneesFormulaire?.nomAr || '—' }}</span>
+                              </div>
+                              <div class="detail-item">
+                                <span class="detail-label">Prénom latin</span>
+                                <span class="detail-val">{{ d.donneesFormulaire?.prenomLatin || '—' }}</span>
+                              </div>
+                              <div class="detail-item">
+                                <span class="detail-label">Prénom arabe</span>
+                                <span class="detail-val" dir="rtl">{{ d.donneesFormulaire?.prenomAr || '—' }}</span>
+                              </div>
+                              <div class="detail-item">
+                                <span class="detail-label">Date de naissance</span>
+                                <span class="detail-val">{{ d.donneesFormulaire?.dateNaissance || '—' }}</span>
+                              </div>
+                              <div class="detail-item">
+                                <span class="detail-label">NIN</span>
+                                <span class="detail-val">{{ d.donneesFormulaire?.numeroIdentite || '—' }}</span>
+                              </div>
+                              <div class="detail-item">
+                                <span class="detail-label">Date soumission</span>
+                                <span class="detail-val">{{ d.dateSoumission | date:'dd/MM/yyyy HH:mm' }}</span>
+                              </div>
+                              @if (d.dateTraitement) {
+                                <div class="detail-item">
+                                  <span class="detail-label">Date traitement</span>
+                                  <span class="detail-val">{{ d.dateTraitement | date:'dd/MM/yyyy HH:mm' }}</span>
+                                </div>
+                              }
+                            </div>
+                          </div>
+
+                          <!-- Résultat IA -->
+                          @if (d.resultatAnalyseIa) {
+                            <div class="detail-section">
+                              <div class="detail-section-title">Résultat analyse IA</div>
+                              <div class="detail-scores">
+                                <div class="score-pill">
+                                  <span class="score-pill-label">Confiance globale</span>
+                                  <span class="score-pill-val"
+                                        [class.score-green]="d.resultatAnalyseIa.scoreConfianceGlobal >= 0.85"
+                                        [class.score-orange]="d.resultatAnalyseIa.scoreConfianceGlobal >= 0.40 && d.resultatAnalyseIa.scoreConfianceGlobal < 0.85"
+                                        [class.score-red]="d.resultatAnalyseIa.scoreConfianceGlobal < 0.40">
+                                    {{ (d.resultatAnalyseIa.scoreConfianceGlobal * 100).toFixed(0) }}%
+                                  </span>
+                                </div>
+                                <div class="score-pill">
+                                  <span class="score-pill-label">Similarité faciale</span>
+                                  <span class="score-pill-val">
+                                    {{ (d.resultatAnalyseIa.scoreSimilariteFaciale * 100).toFixed(0) }}%
+                                  </span>
+                                </div>
+                                <div class="score-pill">
+                                  <span class="score-pill-label">Vérification données</span>
+                                  <span class="score-pill-val">
+                                    {{ (d.resultatAnalyseIa.scoreVerification * 100).toFixed(0) }}%
+                                  </span>
+                                </div>
+                                <div class="score-pill">
+                                  <span class="score-pill-label">Durée traitement</span>
+                                  <span class="score-pill-val">{{ d.resultatAnalyseIa.dureeTraitementMs }}ms</span>
+                                </div>
+                              </div>
+
+                              @if (d.resultatAnalyseIa.anomalies?.length) {
+                                <div class="detail-anomalies">
+                                  @for (a of d.resultatAnalyseIa.anomalies; track a.code) {
+                                    <div class="anomalie-row" [class]="'anom-' + a.severite.toLowerCase()">
+                                      <span class="anom-sev">{{ a.severite }}</span>
+                                      <span class="anom-champ">{{ a.champConcerne }}</span>
+                                      <span class="anom-desc">{{ a.description }}</span>
+                                      @if (a.valeurAttendue) {
+                                        <span class="anom-vals">
+                                          Attendu : <strong>{{ a.valeurAttendue }}</strong>
+                                          — Trouvé : <strong>{{ a.valeurTrouvee }}</strong>
+                                        </span>
+                                      }
+                                    </div>
+                                  }
+                                </div>
+                              } @else {
+                                <div class="no-anomalies">✅ Aucune anomalie détectée</div>
+                              }
+                            </div>
+                          }
+
+                          <!-- Motif rejet -->
+                          @if (d.motifRejet) {
+                            <div class="detail-section detail-rejet">
+                              <div class="detail-section-title">Motif de rejet</div>
+                              <p class="motif-val">{{ d.motifRejet }}</p>
+                            </div>
+                          }
+
+                          <!-- Actions rapides -->
+                          <div class="detail-actions">
+                            @if (d.statut === 'REJETEE_AUTOMATIQUEMENT' || d.statut === 'REJETEE_MANUELLEMENT') {
+                              <a routerLink="/nouvelle-demande" class="btn-retry">
+                                Nouvelle demande
+                              </a>
+                            }
+                          </div>
+
+                        </div>
+                      </td>
+                    </tr>
+                  }
+
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      } @else {
+
+        <!-- ══ STEPPER ══ -->
+        <div class="stepper-card">
+
+          <!-- Steps indicator -->
+          <div class="steps-bar">
+            @for (s of [
+              {n:1, label:'Informations'},
+              {n:2, label:'Photo'},
+              {n:3, label:'Document'},
+              {n:4, label:'Récapitulatif'}
+            ]; track s.n) {
+              <div class="step-item"
+                   [class.done]="currentStep > s.n"
+                   [class.active]="currentStep === s.n"
+                   (click)="goToStep(s.n)">
+                <div class="step-circle">
+                  @if (currentStep > s.n) {
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                      <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                  } @else {
+                    {{ s.n }}
+                  }
+                </div>
+                <div class="step-label">{{ s.label }}</div>
+              </div>
+              @if (s.n < 4) {
+                <div class="step-connector" [class.done]="currentStep > s.n"></div>
+              }
+            }
+          </div>
+
+          @if (error) {
+            <div class="alert-error">⚠ {{ error }}</div>
+          }
+
+          <!-- ══ STEP 1 : Informations ══ -->
+          @if (currentStep === 1) {
+            <div class="step-content">
+              <div class="step-title">Mes informations personnelles</div>
+
+              <form [formGroup]="form">
+                <div class="fields-grid">
+
+                  <div class="field-item">
+                    <label>N° Sécurité Sociale</label>
+                    <div class="input-line">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#95a5a6" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                      <input type="text" [value]="user?.email || ''" disabled/>
+                    </div>
+                  </div>
+
+                  <div class="field-item">
+                    <label>Nom Latin *</label>
+                    <div class="input-line" [class.err]="nomLatin.invalid && nomLatin.touched">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#95a5a6" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                      <input type="text" formControlName="nomLatin" placeholder="BENMOUSSA"/>
+                    </div>
+                    @if (nomLatin.invalid && nomLatin.touched) { <span class="ferr">Obligatoire</span> }
+                  </div>
+
+                  <div class="field-item">
+                    <label>Nom Arabe</label>
+                    <div class="input-line">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#95a5a6" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                      <input type="text" formControlName="nomAr" placeholder="بن موسى" dir="rtl"/>
+                    </div>
+                  </div>
+
+                  <div class="field-item">
+                    <label>Prénom Latin *</label>
+                    <div class="input-line" [class.err]="prenomLatin.invalid && prenomLatin.touched">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#95a5a6" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                      <input type="text" formControlName="prenomLatin" placeholder="Ahmed"/>
+                    </div>
+                    @if (prenomLatin.invalid && prenomLatin.touched) { <span class="ferr">Obligatoire</span> }
+                  </div>
+
+                  <div class="field-item">
+                    <label>Prénom Arabe</label>
+                    <div class="input-line">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#95a5a6" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                      <input type="text" formControlName="prenomAr" placeholder="أحمد" dir="rtl"/>
+                    </div>
+                  </div>
+
+                  <div class="field-item">
+                    <label>Date de naissance *</label>
+                    <div class="input-line" [class.err]="dateNaissance.invalid && dateNaissance.touched">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#95a5a6" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                      <input type="date" formControlName="dateNaissance" [max]="maxDate"/>
+                    </div>
+                    @if (dateNaissance.invalid && dateNaissance.touched) { <span class="ferr">Obligatoire</span> }
+                  </div>
+
+                  <div class="field-item">
+                    <label>Mobile</label>
+                    <div class="input-line">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#95a5a6" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.18 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                      <input type="tel" formControlName="telephone" placeholder="+213 555 123 456"/>
+                    </div>
+                  </div>
+
+                  <div class="field-item">
+                    <label>NIN *</label>
+                    <div class="input-line" [class.err]="numeroIdentite.invalid && numeroIdentite.touched">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#95a5a6" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                      <input type="text" formControlName="numeroIdentite" placeholder="Numéro d'identification"/>
+                    </div>
+                    @if (numeroIdentite.invalid && numeroIdentite.touched) { <span class="ferr">Obligatoire</span> }
+                  </div>
+
+
+
+                </div>
+              </form>
+            </div>
+          }
+
+          <!-- ══ STEP 2 : Photo ══ -->
+          @if (currentStep === 2) {
+            <div class="step-content">
+              <div class="step-title">Photo d'identité</div>
+
+              <div class="photo-layout">
+
+                <!-- Tableau des obligations -->
+                <div class="obligations-table">
+                  <table>
+                    <thead>
+                      <tr><th>Sujet</th><th>Obligations</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td class="obl-subject">Qualité</td>
+                        <td>La photo doit être nette, sans pliure, ni trace.</td>
+                      </tr>
+                      <tr>
+                        <td class="obl-subject">Format</td>
+                        <td>La photo doit mesurer 63 mm de large sur 72 mm de haut. La taille du visage doit être de 44 mm (soit 70 à 80% du cliché), du bas du menton au sommet du crâne (hors chevelure).</td>
+                      </tr>
+                      <tr>
+                        <td class="obl-subject">Luminosité et Couleurs</td>
+                        <td>La photo ne doit présenter ni sur-exposition, ni sous-exposition. Elle doit être correctement contrastée, sans ombre portée sur le visage ou en arrière-plan. Une photo en couleurs est fortement recommandée.</td>
+                      </tr>
+                      <tr>
+                        <td class="obl-subject">Fond</td>
+                        <td>Le fond doit être en blanc.</td>
+                      </tr>
+                      <tr>
+                        <td class="obl-subject">Tête</td>
+                        <td>La tête doit être sans chapeau, serre-tête ou autre objet décoratif. La tête doit être droite et le visage dirigé face à l'objectif.</td>
+                      </tr>
+                      <tr>
+                        <td class="obl-subject">Regard et Expression</td>
+                        <td>Il faut fixer l'objectif. L'expression doit être neutre et la bouche doit être fermée.</td>
+                      </tr>
+                      <tr>
+                        <td class="obl-subject">Visage et Yeux</td>
+                        <td>Le visage doit être dégagé. Les yeux doivent être parfaitement visibles et ouverts.</td>
+                      </tr>
+                      <tr>
+                        <td class="obl-subject">Lunettes et Montures</td>
+                        <td>Si vous avez des lunnettes, vous n'êtes pas obligé de les porter sur les photos. Par contre, si vous les portez, la monturee doit pas être épaisse et ne pas masquer les yeux et les verres doivent être ni teintés, ni colorés et sans reflet.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- Schéma + Upload -->
+                <div class="photo-right">
+
+                  <!-- Schéma 63x72 -->
+                  <div class="photo-schema">
+                    <svg width="160" height="183" viewBox="0 0 160 183">
+                      <!-- Cadre -->
+                      <rect x="10" y="10" width="140" height="163" fill="none" stroke="#333" stroke-width="1.5"/>
+                      <!-- Lignes de guidage -->
+                      <line x1="10" y1="50" x2="150" y2="50" stroke="#999" stroke-width="0.8" stroke-dasharray="4,3"/>
+                      <line x1="10" y1="120" x2="150" y2="120" stroke="#999" stroke-width="0.8" stroke-dasharray="4,3"/>
+                      <line x1="55" y1="10" x2="55" y2="173" stroke="#999" stroke-width="0.8" stroke-dasharray="4,3"/>
+                      <line x1="105" y1="10" x2="105" y2="173" stroke="#999" stroke-width="0.8" stroke-dasharray="4,3"/>
+                      <!-- Zone yeux -->
+                      <rect x="40" y="62" width="80" height="36" fill="#f5a58033" stroke="#e08060" stroke-width="1"/>
+                      <text x="80" y="84" text-anchor="middle" font-size="9" fill="#c0704a">zone des yeux</text>
+                      <!-- Silhouette tête -->
+                      <ellipse cx="80" cy="95" rx="35" ry="48" fill="#ccc" opacity="0.5"/>
+                      <!-- Épaules -->
+                      <path d="M45 155 Q80 135 115 155" fill="#bbb" opacity="0.4"/>
+                      <!-- Dimensions -->
+                      <line x1="155" y1="10" x2="155" y2="173" stroke="#333" stroke-width="1" marker-end="url(#arr)"/>
+                      <text x="162" y="95" font-size="9" fill="#333" transform="rotate(90,162,95)">72 mm</text>
+                      <line x1="10" y1="178" x2="150" y2="178" stroke="#333" stroke-width="1"/>
+                      <text x="80" y="175" text-anchor="middle" font-size="9" fill="#333">63 mm</text>
+                    </svg>
+                  </div>
+
+                  <!-- Instructions + Upload -->
+                  <div class="photo-upload-area">
+                    <p class="photo-hint">• Veuillez choisir une photo (*.jpg* ou .png)</p>
+                    <p class="photo-hint">• Taille maximale autorisée : 2.0 Mo</p>
+
+                    @if (!croppedPreview) {
+                      <div class="upload-box">
+                        <div class="upload-box-label">Choisir une image</div>
+                        <label class="file-btn-upload">
+                          <input type="file" accept="image/jpeg,image/jpg,image/png"
+                                 (change)="onSelfieSelected($event)" hidden/>
+                          Parcourir...
+                        </label>
+                        <span class="file-name-sm">
+                          {{ selfieFile ? selfieFile.name : 'Aucun fichier sélectionné' }}
+                        </span>
+                      </div>
+                    } @else {
+                      <div class="cropped-result">
+                        <img [src]="croppedPreview" alt="Photo validée" class="cropped-img"/>
+                        <div class="cropped-actions">
+                          <span class="cropped-ok">✅ Photo validée</span>
+                          <button type="button" class="btn-reopen" (click)="reopenCrop()">
+                            Modifier
+                          </button>
+                          <label class="btn-reopen">
+                            <input type="file" accept="image/jpeg,image/jpg,image/png"
+                                   (change)="onSelfieSelected($event)" hidden/>
+                            Changer
+                          </label>
+                        </div>
+                      </div>
+                    }
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+
+          <!-- ══ STEP 3 : Document ══ -->
+          @if (currentStep === 3) {
+            <div class="step-content">
+              <div class="step-title">Document d'identité — {{ getDocTypeLabel() }}</div>
+
+              <form [formGroup]="form">
+
+              <!-- Choix du type de document -->
+              <div class="doc-type-selector">
+                <label class="doc-type-label">Type de document *</label>
+                <div class="doc-type-options">
+                  @for (type of [
+                    {val:'CARTE_IDENTITE',  label:"Carte d'identité nationale"},
+                    {val:'PASSEPORT',       label:'Passeport biométrique'},
+                    {val:'PERMIS_CONDUIRE', label:'Permis de conduire'}
+                  ]; track type.val) {
+                    <label class="doc-type-option"
+                           [class.selected]="form.get('typeDocument')?.value === type.val">
+                      <input type="radio" formControlName="typeDocument" [value]="type.val"/>
+
+
+                      <span>{{ type.label }}</span>
+                    </label>
+                  }
+                </div>
+              </div>
+
+              <!-- Instructions selon type -->
+              <div class="doc-instructions">
+                @if (needsRectoVerso()) {
+                  <div class="doc-instr-box">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1a5276" stroke-width="2">
+                      <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                    </svg>
+                    <div>
+                      <p><strong>Recto :</strong> La face principale avec photo et informations d'identité.</p>
+                      <p><strong>Verso :</strong> Le dos du document avec le code-barres ou les informations complémentaires.</p>
+                      <p>Les deux faces doivent être lisibles, sans reflet ni flou. Format accepté : JPG, PNG, PDF.</p>
+                    </div>
+                  </div>
+
+                  <div class="doc-upload-grid">
+                    <!-- Recto -->
+                    <div class="doc-upload-col">
+                      <div class="doc-upload-label">{{ getDocTypeLabel() }} — Recto *</div>
+                      <div class="doc-preview-box" [class.has-file]="documentRecto">
+                        @if (documentRectoPreview && documentRectoPreview !== 'pdf') {
+                          <img [src]="documentRectoPreview" class="doc-preview-img" alt="recto"/>
+                        } @else if (documentRectoPreview === 'pdf') {
+                          <div class="doc-pdf-placeholder">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#e74c3c" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                            <span>{{ documentRecto?.name }}</span>
+                          </div>
+                        } @else {
+                          <div class="doc-empty-placeholder">
+                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#bdc3c7" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                            <span>Recto</span>
+                          </div>
+                        }
+                      </div>
+                      <label class="file-btn-teal">
+                        <input type="file" accept="image/*,.pdf" (change)="onDocumentRectoChange($event)" hidden/>
+                        + Choisir le recto
+                      </label>
+                    </div>
+
+                    <!-- Verso -->
+                    <div class="doc-upload-col">
+                      <div class="doc-upload-label">{{ getDocTypeLabel() }} — Verso *</div>
+                      <div class="doc-preview-box" [class.has-file]="documentVerso">
+                        @if (documentVersoPreview && documentVersoPreview !== 'pdf') {
+                          <img [src]="documentVersoPreview" class="doc-preview-img" alt="verso"/>
+                        } @else if (documentVersoPreview === 'pdf') {
+                          <div class="doc-pdf-placeholder">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#e74c3c" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                            <span>{{ documentVerso?.name }}</span>
+                          </div>
+                        } @else {
+                          <div class="doc-empty-placeholder">
+                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#bdc3c7" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                            <span>Verso</span>
+                          </div>
+                        }
+                      </div>
+                      <label class="file-btn-teal">
+                        <input type="file" accept="image/*,.pdf" (change)="onDocumentVersoChange($event)" hidden/>
+                        + Choisir le verso
+                      </label>
+                    </div>
+                  </div>
+
+                } @else {
+                  <!-- Passeport -->
+                  <div class="doc-instr-box">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1a5276" stroke-width="2">
+                      <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                    </svg>
+                    <div>
+                      <p><strong>Page biographique :</strong> Téléversez la page contenant votre photo et vos informations personnelles (numéro de passeport, date de naissance, date d'expiration).</p>
+                      <p>Le document doit être lisible, en couleur de préférence. Format accepté : JPG, PNG, PDF.</p>
+                    </div>
+                  </div>
+
+                  <div class="doc-upload-single">
+                    <div class="doc-upload-label">Passeport — Page biographique *</div>
+                    <div class="doc-preview-box wide" [class.has-file]="documentPasseport">
+                      @if (documentPasseportPreview && documentPasseportPreview !== 'pdf') {
+                        <img [src]="documentPasseportPreview" class="doc-preview-img" alt="passeport"/>
+                      } @else if (documentPasseportPreview === 'pdf') {
+                        <div class="doc-pdf-placeholder">
+                          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#e74c3c" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                          <span>{{ documentPasseport?.name }}</span>
+                        </div>
+                      } @else {
+                        <div class="doc-empty-placeholder">
+                          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#bdc3c7" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                          <span>Page biographique du passeport</span>
+                        </div>
+                      }
+                    </div>
+                    <label class="file-btn-teal">
+                      <input type="file" accept="image/*,.pdf" (change)="onDocumentPasseportChange($event)" hidden/>
+                      + Choisir le fichier
+                    </label>
+                  </div>
+                }
+              </div>
+
+              </form>
+            </div>
+          }
+
+          <!-- ══ STEP 4 : Récapitulatif ══ -->
+          @if (currentStep === 4) {
+            <div class="step-content">
+              <div class="step-title">Récapitulatif de votre demande</div>
+
+              <div class="recap-grid">
+
+                <!-- Infos personnelles -->
+                <div class="recap-section">
+                  <div class="recap-section-title">Informations personnelles</div>
+                  <div class="recap-rows">
+                    <div class="recap-row"><span>Nom</span><strong>{{ form.get('nomLatin')?.value }}</strong></div>
+                    <div class="recap-row"><span>Prénom</span><strong>{{ form.get('prenomLatin')?.value }}</strong></div>
+                    <div class="recap-row"><span>Date de naissance</span><strong>{{ form.get('dateNaissance')?.value }}</strong></div>
+                    <div class="recap-row"><span>NIN</span><strong>{{ form.get('numeroIdentite')?.value }}</strong></div>
+                    <div class="recap-row"><span>Mobile</span><strong>{{ form.get('telephone')?.value || '—' }}</strong></div>
+                    <div class="recap-row"><span>Document</span><strong>{{ getDocTypeLabel() }}</strong></div>
+                  </div>
+                </div>
+
+                <!-- Aperçus fichiers -->
+                <div class="recap-section">
+                  <div class="recap-section-title">Documents téléversés</div>
+                  <div class="recap-files">
+                    <div class="recap-file">
+                      <div class="recap-file-label">Photo d'identité</div>
+                      @if (croppedPreview) {
+                        <img [src]="croppedPreview" class="recap-thumb" alt="photo"/>
+                      }
+                    </div>
+                    @if (needsRectoVerso()) {
+                      <div class="recap-file">
+                        <div class="recap-file-label">{{ getDocTypeLabel() }} — Recto</div>
+                        @if (documentRectoPreview && documentRectoPreview !== 'pdf') {
+                          <img [src]="documentRectoPreview" class="recap-thumb" alt="recto"/>
+                        } @else {
+                          <div class="recap-pdf">📄 {{ documentRecto?.name }}</div>
+                        }
+                      </div>
+                      <div class="recap-file">
+                        <div class="recap-file-label">{{ getDocTypeLabel() }} — Verso</div>
+                        @if (documentVersoPreview && documentVersoPreview !== 'pdf') {
+                          <img [src]="documentVersoPreview" class="recap-thumb" alt="verso"/>
+                        } @else {
+                          <div class="recap-pdf">📄 {{ documentVerso?.name }}</div>
+                        }
+                      </div>
+                    } @else {
+                      <div class="recap-file">
+                        <div class="recap-file-label">{{ getDocTypeLabel() }}</div>
+                        @if (documentPasseportPreview && documentPasseportPreview !== 'pdf') {
+                          <img [src]="documentPasseportPreview" class="recap-thumb" alt="passeport"/>
+                        } @else {
+                          <div class="recap-pdf">📄 {{ documentPasseport?.name }}</div>
+                        }
+                      </div>
+                    }
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          }
+
+          <!-- ══ Navigation buttons ══ -->
+          <div class="step-nav">
+            @if (currentStep > 1) {
+              <button type="button" class="btn-prev" (click)="prevStep()">
+                ← Précédent
+              </button>
+            } @else {
+              <div></div>
+            }
+
+            @if (currentStep < 4) {
+              <button type="button" class="btn-next" (click)="nextStep()">
+                Suivant →
+              </button>
+            } @else {
+              <button type="button" class="btn-submit-final" (click)="onSubmit()" [disabled]="loading">
+                @if (loading) {
+                  <span class="mini-spinner white"></span> Soumission...
+                } @else {
+                  Enregistrer la demande
+                }
+              </button>
+            }
+          </div>
+
+        </div>
+      }
+
+      } <!-- fin @if activeSection === 'demandes' -->
+
+    </div>
+  </div>
+
+</div>
+
+<!-- ══ CROP MODAL ══ -->
+@if (showCropModal) {
+  <div class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span>Choisir une photo</span>
+        <button class="modal-close" (click)="showCropModal = false">×</button>
+      </div>
+      <div class="modal-body">
+        <!-- Canvas de recadrage -->
+        <div class="crop-wrapper">
+          <canvas #cropCanvas width="252" height="288"
+                  style="border: 2px solid #333; display: block; margin: 0 auto;"></canvas>
+          <!-- Image source cachée pour le canvas -->
+          <img #cropImage [src]="selfiePreview" alt=""
+               style="display: none;"
+               (load)="drawCrop()"/>
+        </div>
+        <!-- Slider zoom -->
+        <div class="zoom-row">
+          <span class="zoom-label">Zoom</span>
+          <input type="range" min="0.2" max="2" step="0.05"
+                 [value]="cropZoom"
+                 (input)="onZoomChange($event)"
+                 style="flex: 1;"/>
+          <span class="zoom-val">{{ (cropZoom * 100).toFixed(0) }}%</span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-valider" (click)="validateCrop()">Valider</button>
+        <button class="btn-close-modal" (click)="showCropModal = false">Close</button>
+      </div>
+    </div>
+  </div>
+}

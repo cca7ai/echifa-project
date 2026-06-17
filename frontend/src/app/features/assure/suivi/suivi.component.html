@@ -1,0 +1,346 @@
+<div class="el-hanaa">
+
+  <!-- ══ SIDEBAR ══ -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <span>ESPACE E-CHIFA</span>
+    </div>
+
+    <div class="sidebar-user">
+      <div class="user-avatar">
+        <img src="assets/logo-cnas.png" alt="CNAS" onerror="this.style.display='none'"/>
+      </div>
+      <div class="user-name">{{ user?.nomComplet }}</div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a class="nav-item" routerLink="/dashboard">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+        Accueil
+      </a>
+
+      <div class="nav-group">
+        <div class="nav-item active" (click)="toggleMenu('demandes')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+          </svg>
+          Mes Demandes
+          <svg class="chevron" [class.open]="openMenu === 'demandes'"
+               width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </div>
+        @if (openMenu === 'demandes') {
+          <div class="nav-sub">
+            <a class="nav-sub-item" routerLink="/nouvelle-demande">
+              Carte e-Chifa
+            </a>
+          </div>
+        }
+      </div>
+
+      <a class="nav-item" routerLink="/dashboard" [queryParams]="{section: 'notifications'}">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        </svg>
+        Notifications
+        @if (unreadCount > 0) {
+          <span class="nav-badge">{{ unreadCount }}</span>
+        }
+      </a>
+
+      <button class="nav-item nav-logout" (click)="logout()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+          <polyline points="16 17 21 12 16 7"/>
+          <line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+        Déconnexion
+      </button>
+    </nav>
+  </aside>
+
+  <!-- ══ MAIN ══ -->
+  <div class="main">
+
+    @if (loading) {
+      <div class="loading-row">
+        <div class="mini-spinner"></div> Chargement du dossier...
+      </div>
+    } @else if (error) {
+      <div class="loading-row">
+        {{ error }} &nbsp;
+        <a routerLink="/dashboard">← Retour</a>
+      </div>
+    } @else if (demande) {
+
+      <!-- Status banners -->
+      <div class="status-banners">
+        <div class="banner banner-pink">
+          <div class="banner-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+            </svg>
+          </div>
+          <div>
+            <div class="banner-label">N° DOSSIER</div>
+            <div class="banner-value">{{ demande.numeroSuivi }}</div>
+          </div>
+        </div>
+
+        <div class="banner banner-cyan">
+          <div class="banner-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12 6 12 12 16 14"/>
+            </svg>
+          </div>
+          <div>
+            <div class="banner-label">STATUT</div>
+            <div class="banner-value banner-value-sm">
+              @if (demande.statut === 'EN_COURS_ANALYSE') {
+                <span class="pulse-dot"></span>
+              }
+              {{ getStatutLabel(demande.statut) }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Content -->
+      <div class="content">
+
+        <!-- Back + date -->
+        <div class="back-row">
+          <a routerLink="/dashboard" class="back-link">← Retour aux demandes</a>
+          <span class="sub-date">Soumis le {{ demande.dateSoumission | date:'dd/MM/yyyy à HH:mm' }}</span>
+        </div>
+
+        <!-- Progression -->
+        <div class="section-card">
+          <div class="section-title">Progression du dossier</div>
+          <div class="steps">
+            @for (step of getSteps(demande.statut); track step.label; let i = $index) {
+              <div class="step" [class.done]="step.done" [class.active]="step.active">
+                <div class="step-circle">
+                  @if (step.done) {
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                      <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                  } @else if (step.active) {
+                    <div class="step-spinner"></div>
+                  } @else {
+                    {{ i + 1 }}
+                  }
+                </div>
+                <div class="step-label">{{ step.label }}</div>
+              </div>
+              @if (i < 3) {
+                <div class="step-line" [class.done]="step.done"></div>
+              }
+            }
+          </div>
+        </div>
+
+        <!-- Two-column layout -->
+        <div class="suivi-grid">
+
+          <!-- Colonne gauche : résultat IA -->
+          <div>
+            @if (demande.resultatAnalyseIa) {
+              <div class="section-card">
+                <div class="section-title">Résultat de l'analyse IA</div>
+
+                <!-- Score global + barres -->
+                <div class="score-section">
+                  <div class="score-circle-wrapper">
+                    <svg width="120" height="120" viewBox="0 0 120 120">
+                      <circle cx="60" cy="60" r="50" fill="none" stroke="#edf2f7" stroke-width="10"/>
+                      <circle cx="60" cy="60" r="50" fill="none"
+                              [attr.stroke]="getScoreColor(demande.resultatAnalyseIa.scoreConfianceGlobal)"
+                              stroke-width="10"
+                              stroke-linecap="round"
+                              [attr.stroke-dasharray]="314"
+                              [attr.stroke-dashoffset]="314 - (314 * demande.resultatAnalyseIa.scoreConfianceGlobal)"
+                              transform="rotate(-90 60 60)"
+                              style="transition: stroke-dashoffset 1s ease"/>
+                      <text x="60" y="56" text-anchor="middle" font-size="22" font-weight="700" fill="#2c3e50">
+                        {{ (demande.resultatAnalyseIa.scoreConfianceGlobal * 100).toFixed(0) }}%
+                      </text>
+                      <text x="60" y="72" text-anchor="middle" font-size="11" fill="#7f8c8d">confiance</text>
+                    </svg>
+                  </div>
+
+                  <div class="score-details">
+                    <div class="score-item">
+                      <span class="score-label">Similarité faciale</span>
+                      <div class="score-bar-wrapper">
+                        <div class="score-bar">
+                          <div class="score-fill"
+                               [style.width]="(demande.resultatAnalyseIa.scoreSimilariteFaciale * 100) + '%'"
+                               [style.background]="getScoreColor(demande.resultatAnalyseIa.scoreSimilariteFaciale)">
+                          </div>
+                        </div>
+                        <span class="score-pct">
+                          {{ (demande.resultatAnalyseIa.scoreSimilariteFaciale * 100).toFixed(0) }}%
+                        </span>
+                      </div>
+                    </div>
+
+                    <div class="score-item">
+                      <span class="score-label">Vérification des données</span>
+                      <div class="score-bar-wrapper">
+                        <div class="score-bar">
+                          <div class="score-fill"
+                               [style.width]="(demande.resultatAnalyseIa.scoreVerification * 100) + '%'"
+                               [style.background]="getScoreColor(demande.resultatAnalyseIa.scoreVerification)">
+                          </div>
+                        </div>
+                        <span class="score-pct">
+                          {{ (demande.resultatAnalyseIa.scoreVerification * 100).toFixed(0) }}%
+                        </span>
+                      </div>
+                    </div>
+
+                    <div class="score-meta">
+                      Traitement en {{ demande.resultatAnalyseIa.dureeTraitementMs }}ms
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Anomalies -->
+                @if (demande.resultatAnalyseIa.anomalies?.length) {
+                  <div class="detail-anomalies">
+                    <div class="detail-section-title">Anomalies détectées</div>
+                    @for (a of demande.resultatAnalyseIa.anomalies; track a.code) {
+                      <div class="anomalie-row" [class]="getSeveriteClass(a.severite)">
+                        <span class="anom-sev">{{ a.severite }}</span>
+                        <span class="anom-champ">{{ a.champConcerne }}</span>
+                        <span class="anom-desc">{{ a.description }}</span>
+                        @if (a.valeurAttendue) {
+                          <span class="anom-vals">
+                            Attendu : <strong>{{ a.valeurAttendue }}</strong>
+                            — Trouvé : <strong>{{ a.valeurTrouvee }}</strong>
+                          </span>
+                        }
+                      </div>
+                    }
+                  </div>
+                } @else {
+                  <div class="no-anomalies">✅ Aucune anomalie détectée</div>
+                }
+              </div>
+            } @else {
+              <div class="section-card analysis-pending">
+                <div class="pending-anim">
+                  <div class="pulse-ring"></div>
+                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#2e86c1" stroke-width="1.5">
+                    <circle cx="11" cy="11" r="8"/>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                  </svg>
+                </div>
+                <h3>Analyse en cours</h3>
+                <p>Notre système IA analyse votre dossier. Résultats disponibles dans quelques secondes.</p>
+              </div>
+            }
+          </div>
+
+          <!-- Colonne droite : données formulaire + OCR + rejet -->
+          <div class="right-col">
+
+            <!-- Données soumises -->
+            <div class="section-card">
+              <div class="section-title">Informations soumises</div>
+              @if (demande.donneesFormulaire) {
+                <div class="detail-grid">
+                  <div class="detail-item">
+                    <span class="detail-label">Nom latin</span>
+                    <span class="detail-val">{{ demande.donneesFormulaire.nomLatin || '—' }}</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-label">Nom arabe</span>
+                    <span class="detail-val" dir="rtl">{{ demande.donneesFormulaire.nomAr || '—' }}</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-label">Prénom latin</span>
+                    <span class="detail-val">{{ demande.donneesFormulaire.prenomLatin || '—' }}</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-label">Prénom arabe</span>
+                    <span class="detail-val" dir="rtl">{{ demande.donneesFormulaire.prenomAr || '—' }}</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-label">Date de naissance</span>
+                    <span class="detail-val">{{ demande.donneesFormulaire.dateNaissance || '—' }}</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-label">N° identité</span>
+                    <span class="detail-val">{{ demande.donneesFormulaire.numeroIdentite || '—' }}</span>
+                  </div>
+                </div>
+              }
+            </div>
+
+            <!-- Données extraites OCR -->
+            @if (demande.resultatAnalyseIa?.donneesExtraites) {
+              <div class="section-card">
+                <div class="section-title">Données extraites (OCR)</div>
+                <div class="detail-grid">
+                  <div class="detail-item">
+                    <span class="detail-label">Nom</span>
+                    <span class="detail-val">{{ demande.resultatAnalyseIa!.donneesExtraites!.nomLatin }}</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-label">Prénom</span>
+                    <span class="detail-val">{{ demande.resultatAnalyseIa!.donneesExtraites!.prenomLatin }}</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-label">Date de naissance</span>
+                    <span class="detail-val">{{ demande.resultatAnalyseIa!.donneesExtraites!.dateNaissance }}</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-label">N° identité</span>
+                    <span class="detail-val">{{ demande.resultatAnalyseIa!.donneesExtraites!.numeroIdentite }}</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-label">Nationalité</span>
+                    <span class="detail-val">{{ demande.resultatAnalyseIa!.donneesExtraites!.nationalite }}</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-label">Expiration</span>
+                    <span class="detail-val">{{ demande.resultatAnalyseIa!.donneesExtraites!.dateExpiration }}</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-label">Confiance OCR</span>
+                    <span class="detail-val">{{ (demande.resultatAnalyseIa!.donneesExtraites!.confianceOcr * 100).toFixed(0) }}%</span>
+                  </div>
+                </div>
+              </div>
+            }
+
+            <!-- Motif rejet -->
+            @if (demande.motifRejet) {
+              <div class="section-card detail-rejet">
+                <div class="section-title">Motif de rejet</div>
+                <p class="motif-val">{{ demande.motifRejet }}</p>
+                <div class="detail-actions">
+                  <a routerLink="/nouvelle-demande" class="btn-retry">
+                    Nouvelle demande
+                  </a>
+                </div>
+              </div>
+            }
+
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+</div>

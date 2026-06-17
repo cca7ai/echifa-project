@@ -1,0 +1,223 @@
+###############################################################################
+# E-Chifa Infrastructure - Docker Compose
+# Services: MongoDB, Redis, MinIO, Kafka + Zookeeper, Kafka UI
+###############################################################################
+
+services:
+
+  # ─────────────────────────── MongoDB ───────────────────────────
+  mongodb:
+    image: mongo:7.0
+    container_name: echifa-mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: echifa_admin
+      MONGO_INITDB_ROOT_PASSWORD: echifa_secret_2024
+      MONGO_INITDB_DATABASE: echifa_db
+    volumes:
+      - mongodb_data:/data/db
+      - ./mongo-init/01-init.js:/docker-entrypoint-initdb.d/01-init.js:ro
+    networks:
+      - echifa-network
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ─────────────────────────── Redis ────────────────────────────
+  # Used for: session cache, rate limiting, OTP storage, 
+  #           temporary processing state
+  redis:
+    image: redis:7-alpine
+    container_name: echifa-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    command: redis-server --requirepass echifa_redis_2024 --maxmemory 256mb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis_data:/data
+    networks:
+      - echifa-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "echifa_redis_2024", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ─────────────────────────── MinIO ────────────────────────────
+  # Used for: storing photos, identity documents, and any binary files
+  # S3-compatible object storage (replaces direct filesystem storage)
+  minio:
+    image: minio/minio:latest
+    container_name: echifa-minio
+    restart: unless-stopped
+    ports:
+      - "9000:9000"   # API
+      - "9001:9001"   # Web Console
+    environment:
+      MINIO_ROOT_USER: echifa_minio
+      MINIO_ROOT_PASSWORD: echifa_minio_2024
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio_data:/data
+    networks:
+      - echifa-network
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ─────────────────────── MinIO Init ───────────────────────────
+  # Creates the required buckets on first startup
+  minio-init:
+    image: minio/mc:latest
+    container_name: echifa-minio-init
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: >
+      /bin/sh -c "
+        mc alias set echifa http://minio:9000 echifa_minio echifa_minio_2024;
+        mc mb --ignore-existing echifa/photos;
+        mc mb --ignore-existing echifa/documents;
+        mc mb --ignore-existing echifa/exports;
+        echo 'MinIO buckets created successfully';
+      "
+    networks:
+      - echifa-network
+
+  # ─────────────────────── Zookeeper ────────────────────────────
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.6.0
+    container_name: echifa-zookeeper
+    restart: unless-stopped
+    ports:
+      - "2181:2181"
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    volumes:
+      - zookeeper_data:/var/lib/zookeeper/data
+    networks:
+      - echifa-network
+
+  # ─────────────────────────── Kafka ────────────────────────────
+  kafka:
+    image: confluentinc/cp-kafka:7.6.0
+    container_name: echifa-kafka
+    restart: unless-stopped
+    depends_on:
+      - zookeeper
+    ports:
+      - "9092:9092"     # External (host) access
+      - "29092:29092"   # Internal (container) access
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+    networks:
+      - echifa-network
+    healthcheck:
+      test: ["CMD", "kafka-broker-api-versions", "--bootstrap-server", "localhost:9092"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+
+  # ─────────────────── Kafka Topic Init ─────────────────────────
+  kafka-init:
+    image: confluentinc/cp-kafka:7.6.0
+    container_name: echifa-kafka-init
+    depends_on:
+      kafka:
+        condition: service_healthy
+    entrypoint: >
+      /bin/sh -c "
+        echo 'Creating Kafka topics...';
+
+        kafka-topics --create --if-not-exists --bootstrap-server kafka:29092 \
+          --topic demande.soumise \
+          --partitions 3 --replication-factor 1;
+
+        kafka-topics --create --if-not-exists --bootstrap-server kafka:29092 \
+          --topic demande.analyse.lancee \
+          --partitions 3 --replication-factor 1;
+
+        kafka-topics --create --if-not-exists --bootstrap-server kafka:29092 \
+          --topic demande.analyse.terminee \
+          --partitions 3 --replication-factor 1;
+
+        kafka-topics --create --if-not-exists --bootstrap-server kafka:29092 \
+          --topic demande.decision.prise \
+          --partitions 3 --replication-factor 1;
+
+        kafka-topics --create --if-not-exists --bootstrap-server kafka:29092 \
+          --topic notification.envoyee \
+          --partitions 3 --replication-factor 1;
+
+        kafka-topics --create --if-not-exists --bootstrap-server kafka:29092 \
+          --topic audit.log \
+          --partitions 1 --replication-factor 1;
+
+        echo 'Topics created:';
+        kafka-topics --list --bootstrap-server kafka:29092;
+      "
+    networks:
+      - echifa-network
+
+  # ─────────────────────── Kafka UI ─────────────────────────────
+  # Optional: web UI to inspect topics, messages, consumers
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    container_name: echifa-kafka-ui
+    restart: unless-stopped
+    depends_on:
+      - kafka
+    ports:
+      - "8090:8080"
+    environment:
+      KAFKA_CLUSTERS_0_NAME: echifa-local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
+      KAFKA_CLUSTERS_0_ZOOKEEPER: zookeeper:2181
+    networks:
+      - echifa-network
+
+  # ──────────────────── Mongo Express ───────────────────────────
+  # Optional: web UI to inspect MongoDB collections
+  mongo-express:
+    image: mongo-express:1.0
+    container_name: echifa-mongo-express
+    restart: unless-stopped
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    ports:
+      - "8081:8081"
+    environment:
+      ME_CONFIG_MONGODB_ADMINUSERNAME: echifa_admin
+      ME_CONFIG_MONGODB_ADMINPASSWORD: echifa_secret_2024
+      ME_CONFIG_MONGODB_URL: mongodb://echifa_admin:echifa_secret_2024@mongodb:27017/
+      ME_CONFIG_BASICAUTH: "false"
+    networks:
+      - echifa-network
+
+# ═══════════════════════════════════════════════════════════════════
+volumes:
+  mongodb_data:
+  redis_data:
+  minio_data:
+  zookeeper_data:
+  kafka_data:
+
+networks:
+  echifa-network:
+    driver: bridge

@@ -1,0 +1,125 @@
+<div class="login-page">
+
+  <!-- Left panel -->
+  <div class="left-panel">
+    <div class="brand">
+      <div class="logo">
+        <img src="assets/logo-cnas.png" alt="CNAS" class="cnas-logo"/>
+        <span>Portail e-Chifa</span>
+      </div>
+      <p class="brand-sub">Caisse Nationale des Assurances Sociales des Travailleurs Salariés</p>
+    </div>
+
+    <div class="hero-text">
+      <h1>Traitement intelligent des demandes de carte e-Chifa</h1>
+      <p>Accédez à votre espace sécurisé pour soumettre et suivre vos demandes de carte e-Chifa.</p>
+    </div>
+
+    <div class="features">
+      <div class="feature">
+        <div class="feature-icon">✓</div>
+        <span>Traitement automatisé en moins de 30 secondes</span>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">✓</div>
+        <span>Vérification par intelligence artificielle</span>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">✓</div>
+        <span>Suivi en temps réel de votre dossier</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right panel -->
+  <div class="right-panel">
+    <div class="form-card">
+
+      <div class="form-header">
+        <h2>Connexion</h2>
+        <p>Entrez vos identifiants pour accéder à votre espace</p>
+      </div>
+
+      <!-- Error message -->
+      @if (error) {
+        <div class="alert alert-error">
+          <span class="alert-icon">⚠</span>
+          {{ error }}
+        </div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+
+        <!-- Email -->
+        <div class="field">
+          <label for="email">Adresse email</label>
+          <div class="input-wrapper" [class.error]="email.invalid && email.touched">
+            <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
+            </svg>
+            <input
+              id="email"
+              type="email"
+              formControlName="email"
+              placeholder="exemple@email.com"
+              autocomplete="email"
+            />
+          </div>
+          @if (email.invalid && email.touched) {
+            <span class="field-error">Adresse email invalide</span>
+          }
+        </div>
+
+        <!-- Password -->
+        <div class="field">
+          <label for="password">Mot de passe</label>
+          <div class="input-wrapper" [class.error]="motDePasse.invalid && motDePasse.touched">
+            <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            <input
+              id="password"
+              [type]="showPassword ? 'text' : 'password'"
+              formControlName="motDePasse"
+              placeholder="••••••••"
+              autocomplete="current-password"
+            />
+            <button
+              type="button"
+              class="toggle-password"
+              (click)="showPassword = !showPassword"
+            >
+              {{ showPassword ? 'Masquer' : 'Afficher' }}
+            </button>
+          </div>
+          <div class="forgot-password">
+            <a routerLink="/forgot-password">Mot de passe oublié ?</a>
+          </div>
+          @if (motDePasse.invalid && motDePasse.touched) {
+            <span class="field-error">Minimum 6 caractères</span>
+          }
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" class="btn-primary" [disabled]="loading">
+          @if (loading) {
+            <span class="spinner"></span>
+            Connexion en cours...
+          } @else {
+            Se connecter
+          }
+        </button>
+
+
+
+      </form>
+
+      <div class="form-footer">
+        <span>Pas encore de compte ?</span>
+        <a routerLink="/register">Créer un compte</a>
+      </div>
+
+    </div>
+  </div>
+
+</div>

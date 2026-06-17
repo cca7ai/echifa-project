@@ -1,0 +1,755 @@
+<div class="el-hanaa">
+
+  <!-- ══ SIDEBAR ══ -->
+  <aside class="sidebar">
+    <div class="sidebar-header">ADMINISTRATION CNAS</div>
+    <div class="sidebar-user">
+      <div class="user-avatar">
+        <img src="assets/logo-cnas.png" alt="CNAS" onerror="this.style.display='none'"/>
+      </div>
+      <div class="user-name">{{ user?.nomComplet }}</div>
+      <div class="user-role">Administrateur DMSI</div>
+    </div>
+    <nav class="sidebar-nav">
+
+      <div class="nav-item" [class.active]="activeSection === 'overview'"
+           (click)="showSection('overview')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+          <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+        </svg>
+        Vue d'ensemble
+      </div>
+
+      <div class="nav-item" [class.active]="activeSection === 'utilisateurs'"
+           (click)="showSection('utilisateurs')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        Gestion utilisateurs
+      </div>
+
+      <div class="nav-item" [class.active]="activeSection === 'config'"
+           (click)="showSection('config')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/>
+        </svg>
+        Configuration IA
+        @if (seuilsModifies) {
+          <span class="nav-dot"></span>
+        }
+      </div>
+
+      <div class="nav-item" [class.active]="activeSection === 'audit'"
+           (click)="showSection('audit')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="16" y1="13" x2="8" y2="13"/>
+          <line x1="16" y1="17" x2="8" y2="17"/>
+        </svg>
+        Audit & Logs
+      </div>
+
+      <button class="nav-item nav-logout" (click)="logout()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+          <polyline points="16 17 21 12 16 7"/>
+          <line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+        Déconnexion
+      </button>
+
+    </nav>
+  </aside>
+
+  <!-- ══ MAIN ══ -->
+  <div class="main">
+
+    <!-- Status banners -->
+    <div class="status-banners">
+      <div class="banner banner-pink">
+        <div class="banner-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="banner-label">SYSTÈME</div>
+          <div class="banner-value">OPÉRATIONNEL</div>
+        </div>
+      </div>
+      <div class="banner banner-blue">
+        <div class="banner-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="20" x2="18" y2="10"/>
+            <line x1="12" y1="20" x2="12" y2="4"/>
+            <line x1="6" y1="20" x2="6" y2="14"/>
+          </svg>
+        </div>
+        <div>
+          <div class="banner-label">TOTAL DEMANDES</div>
+          <div class="banner-value">{{ stats.totalDemandes | number }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════
+         SECTION : VUE D'ENSEMBLE
+    ══════════════════════════════════════════════════════ -->
+    @if (activeSection === 'overview') {
+      <div class="content">
+
+        <!-- KPI Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-icon kpi-blue">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+              </svg>
+            </div>
+            <div class="kpi-info">
+              <div class="kpi-val">{{ stats.totalDemandes | number }}</div>
+              <div class="kpi-label">Total demandes</div>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-icon kpi-green">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            </div>
+            <div class="kpi-info">
+              <div class="kpi-val kpi-green-val">{{ tauxValidationAuto }}%</div>
+              <div class="kpi-label">Taux validation auto</div>
+              <div class="kpi-sub">{{ stats.valideesAuto }} dossiers</div>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-icon kpi-orange">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+            </div>
+            <div class="kpi-info">
+              <div class="kpi-val">{{ stats.validesManuellement }}</div>
+              <div class="kpi-label">Validées manuellement</div>
+              <div class="kpi-sub">par les agents</div>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-icon kpi-blue">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12 6 12 12 16 14"/>
+              </svg>
+            </div>
+            <div class="kpi-info">
+              <div class="kpi-val">{{ stats.tempsMoyenTraitement }}s</div>
+              <div class="kpi-label">Temps moyen IA</div>
+              <div class="kpi-sub">par dossier</div>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-icon kpi-red">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="15" y1="9" x2="9" y2="15"/>
+                <line x1="9" y1="9" x2="15" y2="15"/>
+              </svg>
+            </div>
+            <div class="kpi-info">
+              <div class="kpi-val kpi-red-val">{{ stats.rejetees }}</div>
+              <div class="kpi-label">Dossiers rejetés</div>
+              <div class="kpi-sub">{{ (stats.rejetees / stats.totalDemandes * 100).toFixed(1) }}% du total</div>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-icon kpi-orange">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+            </div>
+            <div class="kpi-info">
+              <div class="kpi-val kpi-orange-val">{{ stats.enAttente }}</div>
+              <div class="kpi-label">En attente</div>
+              <div class="kpi-sub">à traiter</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Répartition par statut -->
+        <div class="section-card">
+          <div class="section-title">Répartition des demandes par statut</div>
+          <div class="bars-layout">
+            @for (bar of statutBars; track bar.label) {
+              <div class="bar-item">
+                <div class="bar-header">
+                  <span class="bar-label">{{ bar.label }}</span>
+                  <span class="bar-count">{{ bar.count }} ({{ bar.pct }}%)</span>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill" [style.width]="bar.pct + '%'" [style.background]="bar.color">
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Seuils actifs -->
+        <div class="section-card">
+          <div class="section-title-row">
+            <div class="section-title">Seuils IA actifs</div>
+            <button class="btn-edit-sm" (click)="showSection('config')">
+              ⚙️ Modifier
+            </button>
+          </div>
+          <div class="seuils-display">
+            <div class="seuil-display-item seuil-vert">
+              <div class="seuil-display-val">{{ (seuils.seuilValidationAuto * 100).toFixed(0) }}%</div>
+              <div class="seuil-display-label">Validation automatique</div>
+            </div>
+            <div class="seuil-arrow">→</div>
+            <div class="seuil-display-item seuil-orange">
+              <div class="seuil-display-val">
+                {{ (seuils.seuilRejetAuto * 100).toFixed(0) }}% – {{ (seuils.seuilValidationAuto * 100).toFixed(0) }}%
+              </div>
+              <div class="seuil-display-label">Révision manuelle</div>
+            </div>
+            <div class="seuil-arrow">→</div>
+            <div class="seuil-display-item seuil-rouge">
+              <div class="seuil-display-val">&lt; {{ (seuils.seuilRejetAuto * 100).toFixed(0) }}%</div>
+              <div class="seuil-display-label">Rejet automatique</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Activité récente -->
+        <div class="section-card">
+          <div class="section-title-row">
+            <div class="section-title">Activité récente</div>
+            <button class="btn-edit-sm" (click)="showSection('audit')">Voir tout →</button>
+          </div>
+          <div class="activite-list">
+            @for (log of auditLogs.slice(0, 4); track log.id) {
+              <div class="activite-item">
+                <span class="activite-icon">{{ getActionIcon(log.action) }}</span>
+                <div class="activite-body">
+                  <div class="activite-action" [class]="getActionClass(log.action)">
+                    {{ log.action }}
+                  </div>
+                  <div class="activite-details">{{ log.details }}</div>
+                </div>
+                <div class="activite-date">
+                  {{ log.dateAction | date:'dd/MM HH:mm' }}
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+
+      </div>
+    }
+
+    <!-- ══════════════════════════════════════════════════════
+         SECTION : UTILISATEURS
+    ══════════════════════════════════════════════════════ -->
+    @if (activeSection === 'utilisateurs') {
+      <div class="content">
+        <div class="section-card">
+          <div class="section-title-row">
+            <div class="section-title">Gestion des comptes utilisateurs</div>
+            <button class="btn-create" (click)="ouvrirCreation()">
+              + Créer un compte
+            </button>
+          </div>
+
+          <!-- Filtres -->
+          <div class="search-bar">
+            <select class="filter-select" [(ngModel)]="filtreRole" (change)="filtrerUtilisateurs()">
+              <option value="tous">Tous les rôles</option>
+              <option value="AGENT_CNAS">Agents CNAS</option>
+              <option value="ADMINISTRATEUR">Administrateurs</option>
+            </select>
+            <div class="search-input-wrap">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#95a5a6" stroke-width="2">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <input type="text" [(ngModel)]="searchUtilisateurs"
+                     (input)="filtrerUtilisateurs()"
+                     placeholder="Rechercher par nom, email..."/>
+              @if (searchUtilisateurs) {
+                <button class="search-clear" (click)="searchUtilisateurs=''; filtrerUtilisateurs()">×</button>
+              }
+            </div>
+            <div class="search-result-count">
+              {{ utilisateursFiltres.length }} / {{ utilisateurs.length }}
+            </div>
+          </div>
+
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Nom complet</th>
+                <th>Email</th>
+                <th>Rôle</th>
+                <th>Dernier login</th>
+                <th>Créé le</th>
+                <th>Statut</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (u of utilisateursFiltres; track u.id) {
+                <tr>
+                  <td class="user-name-cell">
+                    <div class="user-avatar-sm">{{ u.nomComplet?.charAt(0) }}</div>
+                    {{ u.nomComplet }}
+                  </td>
+                  <td class="email-cell">{{ u.email }}</td>
+                  <td>
+                    <span class="role-badge"
+                          [class.role-admin]="u.role === 'ADMINISTRATEUR'"
+                          [class.role-agent]="u.role === 'AGENT_CNAS'">
+                      {{ u.role === 'ADMINISTRATEUR' ? 'Admin' : 'Agent' }}
+                    </span>
+                  </td>
+                  <td class="date-cell">
+                    {{ u.dernierLogin ? (u.dernierLogin | date:'dd/MM/yyyy HH:mm') : 'Jamais' }}
+                  </td>
+                  <td class="date-cell">{{ u.dateCreation | date:'dd/MM/yyyy' }}</td>
+                  <td>
+                    <span class="statut-compte" [class.actif]="u.actif" [class.inactif]="!u.actif">
+                      {{ u.actif ? '● Actif' : '● Inactif' }}
+                    </span>
+                  </td>
+                  <td class="actions-cell">
+                    <button class="btn-toggle"
+                            [class.btn-disable]="u.actif"
+                            [class.btn-enable]="!u.actif"
+                            (click)="toggleActif(u)">
+                      {{ u.actif ? 'Désactiver' : 'Activer' }}
+                    </button>
+                    <button class="btn-audit-user" (click)="ouvrirAuditUtilisateur(u)">
+                      Audit
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+
+    <!-- ══════════════════════════════════════════════════════
+         SECTION : CONFIGURATION IA
+    ══════════════════════════════════════════════════════ -->
+    @if (activeSection === 'config') {
+      <div class="content">
+        <div class="config-layout">
+
+          <!-- Formulaire seuils -->
+          <div class="section-card config-form-card">
+            <div class="section-title">
+              ⚙️ Seuils de décision automatique
+              @if (seuilsModifies) {
+                <span class="modif-badge">Non sauvegardé</span>
+              }
+            </div>
+
+            <div class="config-body" [formGroup]="formSeuils">
+
+              <!-- Seuil validation auto -->
+              <div class="seuil-field">
+                <div class="seuil-field-header">
+                  <div class="seuil-field-title">
+                    <span class="seuil-dot dot-vert"></span>
+                    Seuil de validation automatique
+                  </div>
+                  <div class="seuil-field-val seuil-val-vert">
+                    {{ (formSeuils.get('seuilValidationAuto')?.value * 100).toFixed(0) }}%
+                  </div>
+                </div>
+                <input type="range" min="0.5" max="0.99" step="0.01"
+                       formControlName="seuilValidationAuto"
+                       class="seuil-slider slider-vert"/>
+                <div class="seuil-field-desc">
+                  Score minimum pour qu'un dossier soit validé automatiquement sans intervention humaine.
+                </div>
+              </div>
+
+              <div class="seuil-separator"></div>
+
+              <!-- Seuil rejet auto -->
+              <div class="seuil-field">
+                <div class="seuil-field-header">
+                  <div class="seuil-field-title">
+                    <span class="seuil-dot dot-rouge"></span>
+                    Seuil de rejet automatique
+                  </div>
+                  <div class="seuil-field-val seuil-val-rouge">
+                    {{ (formSeuils.get('seuilRejetAuto')?.value * 100).toFixed(0) }}%
+                  </div>
+                </div>
+                <input type="range" min="0.01" max="0.49" step="0.01"
+                       formControlName="seuilRejetAuto"
+                       class="seuil-slider slider-rouge"/>
+                <div class="seuil-field-desc">
+                  Score en dessous duquel un dossier est rejeté automatiquement.
+                </div>
+              </div>
+
+              <div class="seuil-separator"></div>
+
+              <!-- Seuil similarité faciale -->
+              <div class="seuil-field">
+                <div class="seuil-field-header">
+                  <div class="seuil-field-title">
+                    <span class="seuil-dot dot-bleu"></span>
+                    Seuil de similarité faciale
+                  </div>
+                  <div class="seuil-field-val seuil-val-bleu">
+                    {{ (formSeuils.get('seuilSimilariteFaciale')?.value * 100).toFixed(0) }}%
+                  </div>
+                </div>
+                <input type="range" min="0.5" max="0.99" step="0.01"
+                       formControlName="seuilSimilariteFaciale"
+                       class="seuil-slider slider-bleu"/>
+                <div class="seuil-field-desc">
+                  Score minimum de correspondance entre le selfie et la photo du document.
+                </div>
+              </div>
+
+              <!-- Validation des règles -->
+              @if (formSeuils.get('seuilRejetAuto')?.value >= formSeuils.get('seuilValidationAuto')?.value) {
+                <div class="config-warning">
+                  ⚠️ Le seuil de rejet doit être strictement inférieur au seuil de validation.
+                </div>
+              }
+
+            </div>
+          </div>
+
+          <!-- Poids scoring global -->
+          <div class="section-card config-form-card config-full-width">
+            <div class="section-title">
+              ⚖️ Poids du scoring global
+              <span class="poids-somme" [class.poids-ok]="Math.abs(sommePoidsScoringGlobal - 1) <= 0.01"
+                    [class.poids-err]="Math.abs(sommePoidsScoringGlobal - 1) > 0.01">
+                Somme : {{ (sommePoidsScoringGlobal * 100).toFixed(0) }}%
+              </span>
+            </div>
+            <div class="config-body poids-body" [formGroup]="formSeuils">
+
+              @for (poids of POIDS_SCORING; track poids.key) {
+                <div class="poids-field">
+                  <div class="poids-field-header">
+                    <span class="poids-label">{{ poids.label }}</span>
+                    <span class="poids-val">{{ ((formSeuils.get(poids.key)?.value || 0) * 100).toFixed(0) }}%</span>
+                  </div>
+                  <input type="range" min="0" max="1" step="0.01"
+                         [formControlName]="poids.key" class="seuil-slider slider-bleu"/>
+                  <div class="seuil-field-desc">{{ poids.desc }}</div>
+                </div>
+              }
+
+              @if (Math.abs(sommePoidsScoringGlobal - 1) > 0.01) {
+                <div class="config-warning">
+                  ⚠️ La somme des poids doit être égale à 100% (actuellement {{ (sommePoidsScoringGlobal * 100).toFixed(0) }}%).
+                </div>
+              }
+            </div>
+          </div>
+
+          <!-- Poids champs identité -->
+          <div class="section-card config-form-card config-full-width">
+            <div class="section-title">
+              🪪 Poids des champs d'identité
+              <span class="poids-somme" [class.poids-ok]="Math.abs(sommePoidsChampsIdentite - 1) <= 0.01"
+                    [class.poids-err]="Math.abs(sommePoidsChampsIdentite - 1) > 0.01">
+                Somme : {{ (sommePoidsChampsIdentite * 100).toFixed(0) }}%
+              </span>
+            </div>
+            <div class="config-body poids-body" [formGroup]="formSeuils">
+
+              @for (poids of POIDS_CHAMPS; track poids.key) {
+                <div class="poids-field">
+                  <div class="poids-field-header">
+                    <span class="poids-label">{{ poids.label }}</span>
+                    <span class="poids-val">{{ ((formSeuils.get(poids.key)?.value || 0) * 100).toFixed(0) }}%</span>
+                  </div>
+                  <input type="range" min="0" max="0.5" step="0.01"
+                         [formControlName]="poids.key" class="seuil-slider slider-bleu"/>
+                  <div class="seuil-field-desc">{{ poids.desc }}</div>
+                </div>
+              }
+
+              @if (Math.abs(sommePoidsChampsIdentite - 1) > 0.01) {
+                <div class="config-warning">
+                  ⚠️ La somme des poids doit être égale à 100% (actuellement {{ (sommePoidsChampsIdentite * 100).toFixed(0) }}%).
+                </div>
+              }
+
+              <div class="config-actions">
+                <button class="btn-save-config"
+                        (click)="sauvegarderSeuils()"
+                        [disabled]="seuilsLoading || !seuilsModifies">
+                  @if (seuilsLoading) { <span class="mini-spinner white"></span> }
+                  Sauvegarder tout
+                </button>
+                <button class="btn-reset-config" (click)="resetSeuils()">
+                  ↺ Valeurs par défaut
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Zone d'impact -->
+          <div class="section-card config-info-card">
+            <div class="section-title">Impact des seuils actuels</div>
+            <div class="impact-body">
+
+              <div class="impact-zone impact-vert">
+                <div class="impact-zone-header">
+                  Validation automatique
+                </div>
+                <div class="impact-zone-range">
+                  Score ≥ {{ (formSeuils.get('seuilValidationAuto')?.value * 100).toFixed(0) }}%
+                </div>
+                <div class="impact-zone-desc">
+                  Le dossier est approuvé sans intervention humaine.
+                  La carte e-Chifa est générée automatiquement.
+                </div>
+              </div>
+
+              <div class="impact-zone impact-orange">
+                <div class="impact-zone-header">
+                  Révision manuelle
+                </div>
+                <div class="impact-zone-range">
+                  {{ (formSeuils.get('seuilRejetAuto')?.value * 100).toFixed(0) }}%
+                  ≤ Score &lt;
+                  {{ (formSeuils.get('seuilValidationAuto')?.value * 100).toFixed(0) }}%
+                </div>
+                <div class="impact-zone-desc">
+                  Le dossier est transmis à un agent CNAS pour examen manuel.
+                </div>
+              </div>
+
+              <div class="impact-zone impact-rouge">
+                <div class="impact-zone-header">
+                  Rejet automatique
+                </div>
+                <div class="impact-zone-range">
+                  Score &lt; {{ (formSeuils.get('seuilRejetAuto')?.value * 100).toFixed(0) }}%
+                </div>
+                <div class="impact-zone-desc">
+                  Le dossier est rejeté automatiquement.
+                  L'assuré est notifié avec le motif.
+                </div>
+              </div>
+
+              <div class="impact-note">
+                Toute modification des seuils prend effet immédiatement sur les nouvelles analyses.
+                Les dossiers déjà traités ne sont pas affectés.
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    }
+
+    <!-- ══════════════════════════════════════════════════════
+         SECTION : AUDIT & LOGS
+    ══════════════════════════════════════════════════════ -->
+    @if (activeSection === 'audit') {
+      <div class="content">
+        <div class="section-card">
+          <div class="section-title">Audit & Journalisation</div>
+
+          <!-- Filtres -->
+          <div class="search-bar">
+            <select class="filter-select" [(ngModel)]="filtreAction" (change)="filtrerAudit()">
+              <option value="tous">Toutes les actions</option>
+              @for (a of ACTIONS_AUDIT; track a) {
+                <option [value]="a">{{ a }}</option>
+              }
+            </select>
+            <div class="search-input-wrap">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#95a5a6" stroke-width="2">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <input type="text" [(ngModel)]="searchAudit"
+                     (input)="filtrerAudit()"
+                     placeholder="Rechercher dans les logs..."/>
+              @if (searchAudit) {
+                <button class="search-clear" (click)="searchAudit=''; filtrerAudit()">×</button>
+              }
+            </div>
+            <div class="search-result-count">{{ auditFiltres.length }} log(s)</div>
+          </div>
+
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Action</th>
+                <th>N° Dossier</th>
+                <th>Utilisateur ID</th>
+                <th>Détails</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (log of auditFiltres; track log.id) {
+                <tr>
+                  <td class="date-cell mono">{{ log.dateAction | date:'dd/MM/yyyy HH:mm:ss' }}</td>
+                  <td>
+                    <span class="action-badge" [class]="getActionClass(log.action)">
+                      {{ getActionIcon(log.action) }} {{ log.action }}
+                    </span>
+                  </td>
+                  <td class="mono">{{ log.demandeId || '—' }}</td>
+                  <td class="mono">{{ log.utilisateurId }}</td>
+                  <td class="details-cell">{{ log.details }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+
+  </div>
+</div>
+
+<!-- ══ MODAL CRÉER COMPTE ══ -->
+@if (showCreateModal) {
+  <div class="modal-overlay" (click)="showCreateModal = false">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <span>Créer un nouveau compte</span>
+        <button class="modal-close" (click)="showCreateModal = false">×</button>
+      </div>
+      <div class="modal-body" [formGroup]="formCreateUser">
+
+        <div class="modal-grid">
+          <div class="modal-field">
+            <label>Nom *</label>
+            <input type="text" formControlName="nomLatin" placeholder="BENMOUSSA"
+                   [class.input-error]="formCreateUser.get('nomLatin')?.invalid && formCreateUser.get('nomLatin')?.touched"/>
+          </div>
+          <div class="modal-field">
+            <label>Prénom *</label>
+            <input type="text" formControlName="prenomLatin" placeholder="Ahmed"
+                   [class.input-error]="formCreateUser.get('prenomLatin')?.invalid && formCreateUser.get('prenomLatin')?.touched"/>
+          </div>
+          <div class="modal-field">
+            <label>Email *</label>
+            <input type="email" formControlName="email" placeholder="agent@cnas.dz"
+                   [class.input-error]="formCreateUser.get('email')?.invalid && formCreateUser.get('email')?.touched"/>
+          </div>
+          <div class="modal-field">
+            <label>Matricule *</label>
+            <input type="text" formControlName="matricule" placeholder="MAT-2026-001"
+                   [class.input-error]="formCreateUser.get('matricule')?.invalid && formCreateUser.get('matricule')?.touched"/>
+          </div>
+          <div class="modal-field">
+            <label>Rôle *</label>
+            <select formControlName="role" class="modal-select">
+              <option value="AGENT_CNAS">Agent CNAS</option>
+              <option value="ADMINISTRATEUR">Administrateur</option>
+            </select>
+          </div>
+          <div class="modal-field">
+            <label>Mot de passe *</label>
+            <input type="password" formControlName="motDePasse" placeholder="Min. 8 caractères"
+                   [class.input-error]="formCreateUser.get('motDePasse')?.invalid && formCreateUser.get('motDePasse')?.touched"/>
+          </div>
+        </div>
+
+      </div>
+      <div class="modal-footer">
+        <button class="btn-create-confirm"
+                (click)="creerCompte()"
+                [disabled]="createLoading">
+          @if (createLoading) { <span class="mini-spinner white"></span> }
+          Créer le compte
+        </button>
+        <button class="btn-cancel-modal" (click)="showCreateModal = false">Annuler</button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ══ MODAL AUDIT UTILISATEUR ══ -->
+@if (auditModalUser) {
+  <div class="modal-overlay" (click)="fermerAuditModal()">
+    <div class="modal-audit-box" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <span>Audit — {{ auditModalUser.prenomLatin }} {{ auditModalUser.nomLatin }}</span>
+          <span class="audit-modal-subtitle"> · {{ auditModalUser.email }}</span>
+        </div>
+        <button class="modal-close" (click)="fermerAuditModal()">×</button>
+      </div>
+
+      @if (auditModalLoading) {
+        <div class="audit-modal-state">Chargement des logs...</div>
+      } @else if (auditModalLogs.length === 0) {
+        <div class="audit-modal-state">Aucune action enregistrée pour cet utilisateur.</div>
+      } @else {
+        <div class="audit-modal-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Action</th>
+                <th>N° Dossier</th>
+                <th>ID Utilisateur</th>
+                <th>Détails</th>
+                <th>IP</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (log of auditModalLogs; track log.id) {
+                <tr>
+                  <td class="date-cell mono">{{ log.dateAction | date:'dd/MM/yyyy HH:mm:ss' }}</td>
+                  <td>
+                    <span class="action-badge" [class]="getActionClass(log.action)">
+                      {{ getActionIcon(log.action) }} {{ log.action }}
+                    </span>
+                  </td>
+                  <td class="mono">{{ log.demandeId || '—' }}</td>
+                  <td class="mono">{{ log.utilisateurId || '—' }}</td>
+                  <td class="audit-details-cell">{{ log.details || '—' }}</td>
+                  <td class="mono">{{ log.adresseIp || '—' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="audit-modal-footer">{{ auditModalLogs.length }} action(s) enregistrée(s)</div>
+      }
+    </div>
+  </div>
+}

@@ -1,0 +1,291 @@
+.register-page {
+  display: flex;
+  min-height: 100vh;
+}
+.cnas-logo {
+  width: 100px;
+  height: 100px;
+  object-fit: contain;
+  //filter: brightness(0) invert(1); // rend le logo blanc sur fond bleu
+}
+// ── Left panel ──────────────────────────────────────────
+.left-panel {
+  flex: 1;
+  background: linear-gradient(145deg, #1a3a5c 0%, #1a5276 60%, #2e86c1 100%);
+  padding: 3rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: white;
+
+  @media (max-width: 768px) { display: none; }
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.brand-sub {
+  font-size: 0.85rem;
+  opacity: 0.75;
+  margin: 0;
+}
+
+.steps-guide {
+  h2 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin: 0 0 1.5rem;
+  }
+}
+
+.guide-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.guide-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  opacity: 0.5;
+  transition: opacity 0.3s;
+
+  &.active {
+    opacity: 1;
+
+    .step-num {
+      background: white;
+      color: #1a5276;
+    }
+  }
+
+  strong {
+    display: block;
+    font-size: 0.95rem;
+    margin-bottom: 0.2rem;
+  }
+
+  p {
+    font-size: 0.8rem;
+    opacity: 0.8;
+    margin: 0;
+  }
+}
+
+.step-num {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+  transition: all 0.3s;
+}
+
+.already-account {
+  font-size: 0.875rem;
+  opacity: 0.8;
+
+  a {
+    color: white;
+    font-weight: 600;
+    margin-left: 0.4rem;
+  }
+}
+
+// ── Right panel ─────────────────────────────────────────
+.right-panel {
+  width: 520px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  background: #f4f6f9;
+
+  @media (max-width: 768px) { width: 100%; }
+}
+
+.form-card {
+  width: 100%;
+  max-width: 460px;
+  background: white;
+  border-radius: 5px;
+  padding: 2.5rem;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+}
+
+// ── Progress bar ────────────────────────────────────────
+.progress {
+  height: 4px;
+  background: #e8ecf0;
+  border-radius: 2px;
+  margin-bottom: 2rem;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  background: #2e86c1;
+  border-radius: 2px;
+  transition: width 0.4s ease;
+}
+
+.form-header {
+  margin-bottom: 1.5rem;
+
+  h2 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #1a3a5c;
+    margin: 0 0 0.25rem;
+  }
+}
+
+.step-indicator {
+  font-size: 0.85rem;
+  color: #95a5a6;
+  margin: 0;
+}
+
+// ── Alert ───────────────────────────────────────────────
+.alert {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: 5px;
+  font-size: 0.875rem;
+  margin-bottom: 1.25rem;
+
+  &.alert-error {
+    background: #fef0f0;
+    color: #c0392b;
+    border: 1px solid #fcc;
+  }
+}
+
+// ── Fields ──────────────────────────────────────────────
+.field {
+  margin-bottom: 1rem;
+
+  label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 0.4rem;
+  }
+
+  input {
+    width: 100%;
+    height: 42px;
+    padding: 0 0.875rem;
+    border: 1.5px solid #e0e6ed;
+    border-radius: 3px;
+    font-size: 0.875rem;
+    color: #2c3e50;
+    background: #fafbfc;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    box-sizing: border-box;
+
+    &::placeholder { color: #bdc3c7; }
+
+    &:focus {
+      border-color: #2e86c1;
+      background: white;
+      box-shadow: 0 0 0 3px rgba(46,134,193,0.1);
+    }
+
+    &.error {
+      border-color: #e74c3c;
+      background: #fff8f8;
+    }
+  }
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.field-error {
+  display: block;
+  font-size: 0.75rem;
+  color: #e74c3c;
+  margin-top: 0.3rem;
+}
+
+// ── Buttons ─────────────────────────────────────────────
+.btn-primary {
+  width: 100%;
+  height: 46px;
+  background: #1a5276;
+  color: white;
+  border: none;
+  border-radius: 3px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+  transition: background 0.2s;
+
+  &:hover:not(:disabled) { background: #154360; }
+  &:disabled { opacity: 0.7; cursor: not-allowed; }
+}
+
+.btn-secondary {
+  height: 46px;
+  padding: 0 1.5rem;
+  background: white;
+  color: #2c3e50;
+  border: 1.5px solid #e0e6ed;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s;
+
+  &:hover { border-color: #2e86c1; color: #2e86c1; }
+}
+
+.btn-row {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+
+  .btn-primary { flex: 1; margin-top: 0; }
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }

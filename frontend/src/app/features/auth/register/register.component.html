@@ -1,0 +1,193 @@
+<div class="register-page">
+
+  <!-- Left panel -->
+  <div class="left-panel">
+    <div class="brand">
+      <div class="logo">
+        <img src="assets/logo-cnas.png" alt="CNAS" class="cnas-logo"/>
+        <span>Portail e-Chifa</span>
+      </div>
+      <p class="brand-sub">Caisse Nationale des Assurances Sociales des Travailleurs Salariés</p>
+    </div>
+
+    <div class="steps-guide">
+      <h2>Comment ça marche ?</h2>
+      <div class="guide-steps">
+        <div class="guide-step" [class.active]="step === 1">
+          <div class="step-num">1</div>
+          <div>
+            <strong>Informations personnelles</strong>
+            <p>Votre identité et numéro d'affiliation CNAS</p>
+          </div>
+        </div>
+        <div class="guide-step" [class.active]="step === 2">
+          <div class="step-num">2</div>
+          <div>
+            <strong>Identifiants de connexion</strong>
+            <p>Email et mot de passe pour accéder à votre espace</p>
+          </div>
+        </div>
+        <div class="guide-step">
+          <div class="step-num">3</div>
+          <div>
+            <strong>Soumettre votre demande</strong>
+            <p>Téléversez vos documents pour obtenir votre carte e-Chifa</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="already-account">
+      Déjà un compte ?
+      <a routerLink="/login">Se connecter</a>
+    </p>
+  </div>
+
+  <!-- Right panel -->
+  <div class="right-panel">
+    <div class="form-card">
+
+      <!-- Progress bar -->
+      <div class="progress">
+        <div class="progress-bar" [style.width]="step === 1 ? '50%' : '100%'"></div>
+      </div>
+
+      <div class="form-header">
+        <h2>{{ step === 1 ? 'Informations personnelles' : 'Identifiants de connexion' }}</h2>
+        <p class="step-indicator">Étape {{ step }} sur 2</p>
+      </div>
+
+      @if (error) {
+        <div class="alert alert-error">
+          <span>⚠</span> {{ error }}
+        </div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+
+        <!-- ── STEP 1 ── -->
+        @if (step === 1) {
+          <div class="field">
+            <label>Numéro d'affiliation CNAS *</label>
+            <input type="text" formControlName="numeroAffiliation"
+                   placeholder="Ex: 12345678901"
+                   [class.error]="numeroAffiliation.invalid && numeroAffiliation.touched"/>
+            @if (numeroAffiliation.invalid && numeroAffiliation.touched) {
+              <span class="field-error">Numéro d'affiliation invalide (min. 9 chiffres)</span>
+            }
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label>Nom (Latin) *</label>
+              <input type="text" formControlName="nomLatin" placeholder="OMRANIA"
+                     [class.error]="nomLatin.invalid && nomLatin.touched"/>
+              @if (nomLatin.invalid && nomLatin.touched) {
+                <span class="field-error">Champ obligatoire</span>
+              }
+            </div>
+            <div class="field">
+              <label>Prénom (Latin) *</label>
+              <input type="text" formControlName="prenomLatin" placeholder="Abdelhack"
+                     [class.error]="prenomLatin.invalid && prenomLatin.touched"/>
+              @if (prenomLatin.invalid && prenomLatin.touched) {
+                <span class="field-error">Champ obligatoire</span>
+              }
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label>الاسم (بالعربية)</label>
+              <input type="text" formControlName="nomAr" placeholder="العمرانية" dir="rtl"/>
+            </div>
+            <div class="field">
+              <label>اللقب (بالعربية)</label>
+              <input type="text" formControlName="prenomAr" placeholder="عبد الحق" dir="rtl"/>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label>Date de naissance *</label>
+              <input type="date" formControlName="dateNaissance"
+                     [max]="maxDate"
+                     [class.error]="dateNaissance.invalid && dateNaissance.touched"/>
+              @if (dateNaissance.invalid && dateNaissance.touched) {
+                <span class="field-error">Champ obligatoire</span>
+              }
+            </div>
+            <div class="field">
+              <label>Numéro d'identité *</label>
+              <input type="text" formControlName="numeroIdentite" placeholder="1234567890"
+                     [class.error]="numeroIdentite.invalid && numeroIdentite.touched"/>
+              @if (numeroIdentite.invalid && numeroIdentite.touched) {
+                <span class="field-error">Champ obligatoire</span>
+              }
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Téléphone</label>
+            <input type="tel" formControlName="telephone" placeholder="+213 555 123 456"/>
+          </div>
+
+          <div class="field">
+            <label>Adresse</label>
+            <input type="text" formControlName="adresse" placeholder="Rue, Ville, Wilaya"/>
+          </div>
+
+          <button type="button" class="btn-primary" (click)="nextStep()">
+            Continuer →
+          </button>
+        }
+
+        <!-- ── STEP 2 ── -->
+        @if (step === 2) {
+          <div class="field">
+            <label>Adresse email *</label>
+            <input type="email" formControlName="email" placeholder="exemple@email.com"
+                   [class.error]="email.invalid && email.touched"/>
+            @if (email.invalid && email.touched) {
+              <span class="field-error">Adresse email invalide</span>
+            }
+          </div>
+
+          <div class="field">
+            <label>Mot de passe *</label>
+            <input type="password" formControlName="motDePasse" placeholder="Minimum 8 caractères"
+                   [class.error]="motDePasse.invalid && motDePasse.touched"/>
+            @if (motDePasse.invalid && motDePasse.touched) {
+              <span class="field-error">Minimum 8 caractères</span>
+            }
+          </div>
+
+          <div class="field">
+            <label>Confirmer le mot de passe *</label>
+            <input type="password" formControlName="confirmPassword" placeholder="Répétez le mot de passe"
+                   [class.error]="confirmPassword.invalid && confirmPassword.touched"/>
+            @if (confirmPassword.invalid && confirmPassword.touched) {
+              <span class="field-error">Champ obligatoire</span>
+            }
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn-secondary" (click)="prevStep()">
+              ← Retour
+            </button>
+            <button type="submit" class="btn-primary" [disabled]="loading">
+              @if (loading) {
+                <span class="spinner"></span> Inscription...
+              } @else {
+                Créer mon compte
+              }
+            </button>
+          </div>
+        }
+
+      </form>
+
+    </div>
+  </div>
+
+</div>

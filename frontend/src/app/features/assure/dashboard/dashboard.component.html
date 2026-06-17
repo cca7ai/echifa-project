@@ -1,0 +1,383 @@
+<div class="el-hanaa">
+
+  <!-- ══ SIDEBAR ══ -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <span>ESPACE E-CHIFA</span>
+    </div>
+
+    <div class="sidebar-user">
+      <div class="user-avatar">
+        <img src="assets/logo-cnas.png" alt="CNAS" onerror="this.style.display='none'"/>
+      </div>
+      <div class="user-name">{{ user?.nomComplet }}</div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a class="nav-item" routerLink="/dashboard"
+         [class.active]="activeSection === 'demandes'"
+         (click)="showSection('demandes')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+        Accueil
+      </a>
+
+      <div class="nav-group">
+        <div class="nav-item" [class.active]="isDemandeActive()" (click)="toggleMenu('demandes')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+          </svg>
+          Mes Demandes
+          <svg class="chevron" [class.open]="openMenu === 'demandes'"
+               width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </div>
+        @if (openMenu === 'demandes') {
+          <div class="nav-sub">
+            <a class="nav-sub-item" routerLink="/nouvelle-demande">
+              Carte e-Chifa
+            </a>
+          </div>
+        }
+      </div>
+
+      <div class="nav-item" [class.active]="activeSection === 'notifications'"
+           (click)="showSection('notifications')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        </svg>
+        Notifications
+        @if (unreadCount > 0) {
+          <span class="nav-badge">{{ unreadCount }}</span>
+        }
+      </div>
+
+      <button class="nav-item nav-logout" (click)="logout()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+          <polyline points="16 17 21 12 16 7"/>
+          <line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+        Déconnexion
+      </button>
+    </nav>
+  </aside>
+
+  <!-- ══ MAIN ══ -->
+  <div class="main">
+
+    <!-- Status banners -->
+    <div class="status-banners">
+      <div class="banner banner-pink">
+        <div class="banner-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="9 11 12 14 22 4"/>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+          </svg>
+        </div>
+        <div>
+          <div class="banner-label">MON STATUT</div>
+          <div class="banner-value">ACTIF</div>
+        </div>
+      </div>
+
+      <div class="banner banner-cyan">
+        <div class="banner-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+        </div>
+        <div>
+          <div class="banner-label">DEMANDES</div>
+          <div class="banner-value">{{ stats.total }} dossier(s)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+
+      <!-- Informations générales -->
+      @if (activeSection === 'demandes') {
+        <div class="section-card">
+        <div class="section-title">Informations Générales.</div>
+        <div class="info-grid">
+          <div class="info-item">
+            <div class="info-label">Nom Complet</div>
+            <div class="info-val">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#95a5a6" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+              </svg>
+              {{ user?.nomComplet }}
+            </div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Email</div>
+            <div class="info-val">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#95a5a6" stroke-width="2">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                <polyline points="22,6 12,13 2,6"/>
+              </svg>
+              {{ user?.email }}
+            </div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Rôle</div>
+            <div class="info-val">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#95a5a6" stroke-width="2">
+                <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+              </svg>
+              Assuré Social
+            </div>
+          </div>
+        </div>
+      </div>
+      }
+      <!-- Mes demandes -->
+      @if (activeSection === 'demandes') {
+        <div class="section-card">
+          <div class="section-title-row">
+            <div class="section-title">Mes Demandes e-Chifa.</div>
+            <a routerLink="/nouvelle-demande" class="btn-add">+ Nouvelle demande</a>
+          </div>
+
+          @if (loading) {
+            <div class="loading-row">
+              <div class="mini-spinner"></div> Chargement...
+            </div>
+          } @else if (demandes.length === 0) {
+            <div class="empty-row">
+              Aucune demande. Cliquez sur "+ Nouvelle demande" pour commencer.
+            </div>
+          } @else {
+            <table class="demandes-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>N° Dossier</th>
+                  <th>Nom</th>
+                  <th>Prénom</th>
+                  <th>Date demande</th>
+                  <th>État</th>
+                  <th>Score</th>
+                  <th>Détail</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (d of demandes; track d.id; let i = $index) {
+
+                  <!-- Ligne principale -->
+                  <tr [class.row-expanded]="expandedId === d.id">
+                    <td>{{ i + 1 }}</td>
+                    <td class="num-col">{{ d.numeroSuivi }}</td>
+                    <td>{{ d.donneesFormulaire?.nomLatin || '—' }}</td>
+                    <td>{{ d.donneesFormulaire?.prenomLatin || '—' }}</td>
+                    <td>{{ d.dateSoumission | date:'dd/MM/yyyy' }}</td>
+                    <td>
+        <span class="etat-badge" [class]="getStatutClass(d.statut)">
+          {{ getStatutLabel(d.statut) }}
+        </span>
+                    </td>
+                    <td>
+                      @if (d.scoreGlobal != null) {
+                        {{ (d.scoreGlobal * 100).toFixed(0) }}%
+                      } @else { — }
+                    </td>
+                    <td>
+                      <button class="btn-voir" [class.btn-reduire]="expandedId === d.id"
+                              (click)="toggleDemande(d.id)">
+                        {{ expandedId === d.id ? 'Réduire ▲' : 'Voir ▼' }}
+                      </button>
+                    </td>
+                  </tr>
+
+                  <!-- Ligne détail expandable -->
+                  @if (expandedId === d.id) {
+                    <tr class="detail-row">
+                      <td colspan="8">
+                        <div class="detail-panel">
+
+                          <!-- Informations extraites -->
+                          <div class="detail-section">
+                            <div class="detail-section-title">Informations du dossier</div>
+                            <div class="detail-grid">
+                              <div class="detail-item">
+                                <span class="detail-label">Nom latin</span>
+                                <span class="detail-val">{{ d.donneesFormulaire?.nomLatin || '—' }}</span>
+                              </div>
+                              <div class="detail-item">
+                                <span class="detail-label">Nom arabe</span>
+                                <span class="detail-val" dir="rtl">{{ d.donneesFormulaire?.nomAr || '—' }}</span>
+                              </div>
+                              <div class="detail-item">
+                                <span class="detail-label">Prénom latin</span>
+                                <span class="detail-val">{{ d.donneesFormulaire?.prenomLatin || '—' }}</span>
+                              </div>
+                              <div class="detail-item">
+                                <span class="detail-label">Prénom arabe</span>
+                                <span class="detail-val" dir="rtl">{{ d.donneesFormulaire?.prenomAr || '—' }}</span>
+                              </div>
+                              <div class="detail-item">
+                                <span class="detail-label">Date de naissance</span>
+                                <span class="detail-val">{{ d.donneesFormulaire?.dateNaissance || '—' }}</span>
+                              </div>
+                              <div class="detail-item">
+                                <span class="detail-label">NIN</span>
+                                <span class="detail-val">{{ d.donneesFormulaire?.numeroIdentite || '—' }}</span>
+                              </div>
+                              <div class="detail-item">
+                                <span class="detail-label">Date soumission</span>
+                                <span class="detail-val">{{ d.dateSoumission | date:'dd/MM/yyyy HH:mm' }}</span>
+                              </div>
+                              @if (d.dateTraitement) {
+                                <div class="detail-item">
+                                  <span class="detail-label">Date traitement</span>
+                                  <span class="detail-val">{{ d.dateTraitement | date:'dd/MM/yyyy HH:mm' }}</span>
+                                </div>
+                              }
+                            </div>
+                          </div>
+
+                          <!-- Résultat IA -->
+                          @if (d.resultatAnalyseIa) {
+                            <div class="detail-section">
+                              <div class="detail-section-title">Résultat analyse IA</div>
+                              <div class="detail-scores">
+                                <div class="score-pill">
+                                  <span class="score-pill-label">Confiance globale</span>
+                                  <span class="score-pill-val"
+                                        [class.score-green]="d.resultatAnalyseIa.scoreConfianceGlobal >= 0.85"
+                                        [class.score-orange]="d.resultatAnalyseIa.scoreConfianceGlobal >= 0.40 && d.resultatAnalyseIa.scoreConfianceGlobal < 0.85"
+                                        [class.score-red]="d.resultatAnalyseIa.scoreConfianceGlobal < 0.40">
+                      {{ (d.resultatAnalyseIa.scoreConfianceGlobal * 100).toFixed(0) }}%
+                    </span>
+                                </div>
+                                <div class="score-pill">
+                                  <span class="score-pill-label">Similarité faciale</span>
+                                  <span class="score-pill-val">
+                      {{ (d.resultatAnalyseIa.scoreSimilariteFaciale * 100).toFixed(0) }}%
+                    </span>
+                                </div>
+                                <div class="score-pill">
+                                  <span class="score-pill-label">Vérification données</span>
+                                  <span class="score-pill-val">
+                      {{ (d.resultatAnalyseIa.scoreVerification * 100).toFixed(0) }}%
+                    </span>
+                                </div>
+                                <div class="score-pill">
+                                  <span class="score-pill-label">Durée traitement</span>
+                                  <span class="score-pill-val">{{ d.resultatAnalyseIa.dureeTraitementMs }}ms</span>
+                                </div>
+                              </div>
+
+                              <!-- Anomalies -->
+                              @if (d.resultatAnalyseIa.anomalies?.length) {
+                                <div class="detail-anomalies">
+                                  @for (a of d.resultatAnalyseIa.anomalies; track a.code) {
+                                    <div class="anomalie-row" [class]="'anom-' + a.severite.toLowerCase()">
+                                      <span class="anom-sev">{{ a.severite }}</span>
+                                      <span class="anom-champ">{{ a.champConcerne }}</span>
+                                      <span class="anom-desc">{{ a.description }}</span>
+                                      @if (a.valeurAttendue) {
+                                        <span class="anom-vals">
+                            Attendu : <strong>{{ a.valeurAttendue }}</strong>
+                            — Trouvé : <strong>{{ a.valeurTrouvee }}</strong>
+                          </span>
+                                      }
+                                    </div>
+                                  }
+                                </div>
+                              } @else {
+                                <div class="no-anomalies">✅ Aucune anomalie détectée</div>
+                              }
+                            </div>
+                          }
+
+                          <!-- Motif rejet -->
+                          @if (d.motifRejet) {
+                            <div class="detail-section detail-rejet">
+                              <div class="detail-section-title">Motif de rejet</div>
+                              <p class="motif-val">{{ d.motifRejet }}</p>
+                            </div>
+                          }
+
+                          <!-- Actions rapides -->
+                          <div class="detail-actions">
+                            @if (d.statut === 'REJETEE_AUTOMATIQUEMENT' || d.statut === 'REJETEE_MANUELLEMENT') {
+                              <a routerLink="/nouvelle-demande" class="btn-retry">
+                                Nouvelle demande
+                              </a>
+                            }
+                          </div>
+
+                        </div>
+                      </td>
+                    </tr>
+                  }
+
+                }
+              </tbody>
+            </table>
+          }
+        </div>
+      }
+
+      <!-- Section Notifications -->
+      @if (activeSection === 'notifications') {
+        <div class="section-card">
+          <div class="section-title-row">
+            <div class="section-title">Mes Notifications.</div>
+            @if (unreadCount > 0) {
+              <button class="btn-read-all" (click)="marquerToutesLues()">
+                Tout marquer comme lu
+              </button>
+            }
+          </div>
+
+          @if (loadingNotifs) {
+            <div class="loading-row">
+              <div class="mini-spinner"></div> Chargement...
+            </div>
+          } @else if (notifications.length === 0) {
+            <div class="empty-row">Aucune notification pour le moment.</div>
+          } @else {
+            <div class="notif-list">
+              @for (notif of notifications; track notif.id) {
+                <div class="notif-item"
+                     [class.unread]="!notif.lue"
+                     (click)="marquerCommeLue(notif)">
+                  <span class="notif-icon-emoji">{{ getNotifIcon(notif.typeNotification) }}</span>
+                  <div class="notif-body">
+                    <p class="notif-contenu" [class.bold]="!notif.lue">{{ notif.contenu }}</p>
+                    <div class="notif-meta">
+                      @if (notif.numeroSuivi) {
+                        <span class="notif-suivi">{{ notif.numeroSuivi }}</span>
+                      }
+                      <span class="notif-date">{{ notif.dateEnvoi | date:'dd/MM/yyyy HH:mm' }}</span>
+                    </div>
+                  </div>
+                  <div class="notif-status">
+                    @if (!notif.lue) {
+                      <span class="unread-dot"></span>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,123 @@
+<app-navbar />
+
+<div class="page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1>File d'attente — Traitement manuel</h1>
+      <p>{{ totalElements }} dossier(s) en attente de révision manuelle</p>
+    </div>
+    <button class="btn-refresh" (click)="loadFileAttente()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="23 4 23 10 17 10"/>
+        <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+      </svg>
+      Actualiser
+    </button>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-pill">
+      <span class="pill-dot dot-warning"></span>
+      <strong>{{ totalElements }}</strong> en attente
+    </div>
+    <div class="stat-pill">
+      <span class="pill-dot dot-info"></span>
+      <strong>Page {{ currentPage + 1 }}</strong> / {{ totalPages || 1 }}
+    </div>
+  </div>
+
+  @if (loading) {
+    <div class="loading-state">
+      <div class="spinner-lg"></div>
+      <p>Chargement de la file d'attente...</p>
+    </div>
+  } @else if (demandes.length === 0) {
+    <div class="empty-state">
+      <div class="empty-icon">✅</div>
+      <h3>File d'attente vide</h3>
+      <p>Aucun dossier ne requiert de traitement manuel pour le moment.</p>
+    </div>
+  } @else {
+
+    <!-- Table -->
+    <div class="table-card">
+      <table class="demandes-table">
+        <thead>
+        <tr>
+          <th>N° Dossier</th>
+          <th>Assuré</th>
+          <th>Score IA</th>
+          <th>Soumis</th>
+          <th>Attente</th>
+          <th>Priorité</th>
+          <th>Action</th>
+        </tr>
+        </thead>
+        <tbody>
+          @for (d of demandes; track d.id) {
+            <tr>
+              <td>
+                <span class="numero-suivi">{{ d.numeroSuivi }}</span>
+              </td>
+              <td>
+                <div class="assure-info">
+                  <div class="assure-avatar">
+                    {{ d.donneesFormulaire?.prenomLatin?.charAt(0) }}{{ d.donneesFormulaire?.nomLatin?.charAt(0) }}
+                  </div>
+                  <div>
+                    <div class="assure-name">
+                      {{ d.donneesFormulaire?.prenomLatin }} {{ d.donneesFormulaire?.nomLatin }}
+                    </div>
+                    <div class="assure-id">{{ d.donneesFormulaire?.numeroIdentite }}</div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                @if (d.scoreGlobal != null) {
+                  <span class="score-badge" [class]="getScoreClass(d.scoreGlobal)">
+                    {{ (d.scoreGlobal * 100).toFixed(0) }}%
+                  </span>
+                } @else {
+                  <span class="score-badge">—</span>
+                }
+              </td>
+              <td class="date-cell">
+                {{ d.dateSoumission | date:'dd/MM/yy HH:mm' }}
+              </td>
+              <td>
+                <span class="temps-badge" [class]="getPrioriteClass(d.dateSoumission)">
+                  {{ getTempsAttente(d.dateSoumission) }}
+                </span>
+              </td>
+              <td>
+                <span class="priorite-dot" [class]="getPrioriteClass(d.dateSoumission)">
+                  @if (getPrioriteClass(d.dateSoumission) === 'priorite-high') { Urgente }
+                  @else if (getPrioriteClass(d.dateSoumission) === 'priorite-med') { Normale }
+                  @else { Faible }
+                </span>
+              </td>
+              <td>
+                <a [routerLink]="['/agent/dossier', d.id]" class="btn-traiter">
+                  Traiter →
+                </a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    @if (totalPages > 1) {
+      <div class="pagination">
+        <button (click)="prevPage()" [disabled]="currentPage === 0">← Précédent</button>
+        <span>Page {{ currentPage + 1 }} / {{ totalPages }}</span>
+        <button (click)="nextPage()" [disabled]="currentPage >= totalPages - 1">Suivant →</button>
+      </div>
+    }
+  }
+
+</div>

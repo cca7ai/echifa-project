@@ -1,0 +1,108 @@
+{
+  "dossier_id": "TEST-1779287218",
+  "success": true,
+  "face_detection": {
+    "face_detected": true,
+    "confidence": 0.9913288354873657,
+    "bbox": [
+      43.323699951171875,
+      -9.625446319580078,
+      580.4430541992188,
+      662.617919921875
+    ]
+  },
+  "classification": {
+    "predicted_type": "passeport",
+    "confidence": 0.883658766746521,
+    "matches_declared": true
+  },
+  "extracted_data": {
+    "nom": "SI",
+    "prenom": "Ahmad Al",
+    "date_naissance": null,
+    "numero_identite": null,
+    "nationalite": null,
+    "date_expiration": null,
+    "lieu_naissance": null,
+    "sexe": null
+  },
+  "face_match_score": 0.7868913412094116,
+  "verification_score": 0.7486866791744841,
+  "global_confidence_score": 0.6113608250745263,
+  "decision_flag": "manual_review",
+  "anomalies": [
+    {
+      "field": "photo_quality",
+      "type": "low_quality",
+      "message": "Résolution trop faible: 160x160 (minimum: 200x200)",
+      "severity": "medium"
+    },
+    {
+      "field": "nom",
+      "type": "close_match",
+      "message": "Légère différence pour 'nom': 'SI' (document) vs 'AL-FARSI' (formulaire)",
+      "severity": "low"
+    },
+    {
+      "field": "nationalite",
+      "type": "one_missing",
+      "message": "Champ 'nationalite' présent dans formulaire mais absent dans document",
+      "severity": "medium"
+    },
+    {
+      "field": "date_naissance",
+      "type": "one_missing",
+      "message": "Champ 'date_naissance' présent dans formulaire mais absent dans document",
+      "severity": "medium"
+    },
+    {
+      "field": "prenom",
+      "type": "mismatch",
+      "message": "Incohérence pour 'prenom': 'Ahmad Al' (document) ≠ 'AHMQD' (formulaire)",
+      "severity": "high"
+    },
+    {
+      "field": "numero_identite",
+      "type": "one_missing",
+      "message": "Champ 'numero_identite' présent dans formulaire mais absent dans document",
+      "severity": "medium"
+    },
+    {
+      "field": "nom",
+      "type": "close_match",
+      "message": "Légère différence pour 'nom': 'SI' (document) vs 'AL-FARSI' (CNAS)",
+      "severity": "low"
+    },
+    {
+      "field": "prenom",
+      "type": "close_match",
+      "message": "Légère différence pour 'prenom': 'Ahmad Al' (document) vs 'AHMAD' (CNAS)",
+      "severity": "low"
+    },
+    {
+      "field": "date_naissance",
+      "type": "one_missing",
+      "message": "Champ 'date_naissance' présent dans CNAS mais absent dans document",
+      "severity": "medium"
+    },
+    {
+      "field": "nationalite",
+      "type": "one_missing",
+      "message": "Champ 'nationalite' présent dans formulaire mais absent dans CNAS",
+      "severity": "medium"
+    },
+    {
+      "field": "prenom",
+      "type": "mismatch",
+      "message": "Incohérence pour 'prenom': 'AHMQD' (formulaire) ≠ 'AHMAD' (CNAS)",
+      "severity": "high"
+    },
+    {
+      "field": "numero_identite",
+      "type": "one_missing",
+      "message": "Champ 'numero_identite' présent dans formulaire mais absent dans CNAS",
+      "severity": "medium"
+    }
+  ],
+  "processing_time_ms": 47434.245109558105
+}

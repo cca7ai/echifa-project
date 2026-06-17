@@ -1,0 +1,152 @@
+[
+  {
+    "sample": 1,
+    "status": "ok",
+    "decision": "manuel",
+    "global_score": "0.611",
+    "face_score": "0.787",
+    "verif_score": "0.749",
+    "fields": "2/8",
+    "time_ms": 59316
+  },
+  {
+    "sample": 2,
+    "status": "ok",
+    "decision": "manuel",
+    "global_score": "0.582",
+    "face_score": "0.908",
+    "verif_score": "0.616",
+    "fields": "2/8",
+    "time_ms": 46607
+  },
+  {
+    "sample": 3,
+    "status": "ok",
+    "decision": "manuel",
+    "global_score": "0.581",
+    "face_score": "0.852",
+    "verif_score": "0.690",
+    "fields": "3/8",
+    "time_ms": 36897
+  },
+  {
+    "sample": 4,
+    "status": "ok",
+    "decision": "manuel",
+    "global_score": "0.563",
+    "face_score": "0.825",
+    "verif_score": "0.622",
+    "fields": "0/8",
+    "time_ms": 37804
+  },
+  {
+    "sample": 5,
+    "status": "ok",
+    "decision": "manuel",
+    "global_score": "0.537",
+    "face_score": "0.819",
+    "verif_score": "0.457",
+    "fields": "4/8",
+    "time_ms": 40662
+  },
+  {
+    "sample": 6,
+    "status": "ok",
+    "decision": "manuel",
+    "global_score": "0.652",
+    "face_score": "0.868",
+    "verif_score": "0.734",
+    "fields": "3/8",
+    "time_ms": 44676
+  },
+  {
+    "sample": 7,
+    "status": "ok",
+    "decision": "manuel",
+    "global_score": "?",
+    "face_score": "?",
+    "verif_score": "?",
+    "fields": "?",
+    "time_ms": 35061
+  },
+  {
+    "sample": 8,
+    "status": "ok",
+    "decision": "manuel",
+    "global_score": "0.608",
+    "face_score": "0.848",
+    "verif_score": "0.682",
+    "fields": "4/8",
+    "time_ms": 47463
+  },
+  {
+    "sample": 9,
+    "status": "ok",
+    "decision": "manuel",
+    "global_score": "0.658",
+    "face_score": "0.891",
+    "verif_score": "0.725",
+    "fields": "3/8",
+    "time_ms": 39352
+  },
+  {
+    "sample": 10,
+    "status": "ok",
+    "decision": "manuel",
+    "global_score": "0.594",
+    "face_score": "0.888",
+    "verif_score": "0.674",
+    "fields": "3/8",
+    "time_ms": 70757
+  },
+  {
+    "sample": 11,
+    "status": "ok",
+    "decision": "manuel",
+    "global_score": "0.655",
+    "face_score": "0.829",
+    "verif_score": "0.742",
+    "fields": "3/8",
+    "time_ms": 41830
+  },
+  {
+    "sample": 12,
+    "status": "ok",
+    "decision": "manuel",
+    "global_score": "0.554",
+    "face_score": "0.847",
+    "verif_score": "0.608",
+    "fields": "1/8",
+    "time_ms": 41218
+  },
+  {
+    "sample": 13,
+    "status": "ok",
+    "decision": "manuel",
+    "global_score": "0.646",
+    "face_score": "0.875",
+    "verif_score": "0.734",
+    "fields": "3/8",
+    "time_ms": 40736
+  },
+  {
+    "sample": 14,
+    "status": "ok",
+    "decision": "manuel",
+    "global_score": "?",
+    "face_score": "?",
+    "verif_score": "?",
+    "fields": "?",
+    "time_ms": 12651
+  },
+  {
+    "sample": 15,
+    "status": "ok",
+    "decision": "manuel",
+    "global_score": "0.561",
+    "face_score": "0.906",
+    "verif_score": "0.609",
+    "fields": "1/8",
+    "time_ms": 42820
+  }
+]

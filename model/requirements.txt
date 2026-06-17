@@ -1,0 +1,52 @@
+# ============================================================
+# E-Chifa ML Service — Dependencies
+# No pinned versions: let pip resolve compatibility.
+# Once everything works, run: pip freeze > requirements.lock
+# ============================================================
+
+# --- API Framework ---
+fastapi
+uvicorn[standard]
+python-multipart
+
+# --- Data Validation ---
+pydantic
+pydantic-settings
+
+# --- Image Processing ---
+opencv-python-headless
+Pillow
+numpy<2
+
+# --- ML / Deep Learning ---
+torch
+torchvision
+tensorflow
+
+# --- Face Detection & Matching ---
+facenet-pytorch
+deepface
+
+# --- OCR ---
+pytesseract
+easyocr
+paddleocr
+
+# --- NER ---
+spacy
+
+# --- Document Classification ---
+timm
+
+# --- Utilities ---
+python-dotenv
+loguru
+httpx
+
+# --- Testing ---
+pytest
+pytest-asyncio
+
+
+# --- Monitoring ---
+prometheus-fastapi-instrumentator

@@ -1,0 +1,601 @@
+<div class="el-hanaa">
+
+  <!-- ══ SIDEBAR ══ -->
+  <aside class="sidebar">
+    <div class="sidebar-header">ESPACE AGENT CNAS</div>
+    <div class="sidebar-user">
+      <div class="user-avatar">
+        <img src="assets/logo-cnas.png" alt="CNAS" onerror="this.style.display='none'"/>
+      </div>
+      <div class="user-name">{{ user?.nomComplet }}</div>
+      <div class="user-role">{{ isAdmin ? 'Administrateur' : 'Agent CNAS' }}</div>
+    </div>
+    <nav class="sidebar-nav">
+      <a class="nav-item" routerLink="/agent/dashboard" routerLinkActive="active">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+        </svg>
+        File d'attente
+      </a>
+
+      <a class="nav-item" [routerLink]="['/agent/dashboard']" [queryParams]="{ section: 'stats' }">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="20" x2="18" y2="10"/>
+          <line x1="12" y1="20" x2="12" y2="4"/>
+          <line x1="6"  y1="20" x2="6"  y2="14"/>
+        </svg>
+        Statistiques
+      </a>
+
+      <a class="nav-item" [routerLink]="['/agent/dashboard']" [queryParams]="{ section: 'historique' }">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <polyline points="12 6 12 12 16 14"/>
+        </svg>
+        Historique
+      </a>
+
+      @if (isAdmin) {
+        <a class="nav-item" routerLink="/admin/seuils" routerLinkActive="active">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/>
+          </svg>
+          Configuration IA
+        </a>
+      }
+
+      <button class="nav-item nav-logout" (click)="logout()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+          <polyline points="16 17 21 12 16 7"/>
+          <line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+        Déconnexion
+      </button>
+    </nav>
+  </aside>
+
+  <!-- ══ MAIN ══ -->
+  <div class="main">
+
+    @if (loading()) {
+      <div class="loading-page">
+        <div class="spinner-lg"></div>
+        <p>Chargement du dossier...</p>
+      </div>
+    } @else if (!dossier) {
+      <div class="loading-page">
+        <p>Dossier introuvable.</p>
+        <button class="btn-retour" (click)="retour()">← Retour</button>
+      </div>
+    } @else {
+
+      <!-- ══ HEADER ══ -->
+      <div class="page-header">
+        <div class="header-left">
+          <button class="btn-retour-sm" (click)="retour()">← Retour</button>
+          <div>
+            <h1 class="dossier-num">{{ dossier.numeroSuivi }}</h1>
+            <div class="header-meta">
+              Soumis le {{ dossier.dateSoumission | date:'dd/MM/yyyy à HH:mm' }}
+              @if (dossier.dateTraitement) {
+                — Traité le {{ dossier.dateTraitement | date:'dd/MM/yyyy à HH:mm' }}
+              }
+            </div>
+          </div>
+        </div>
+        <div class="header-right">
+          <span class="statut-badge" [class]="getStatutClass(dossier.statut)">
+            {{ getStatutLabel(dossier.statut) }}
+          </span>
+          @if (peutAgirSurDossier(dossier.statut)) {
+            <div class="header-actions">
+              @if (!modeEdition) {
+                <button class="btn-modifier" (click)="activerEdition()">
+                  Modifier
+                </button>
+              } @else {
+                <button class="btn-sauvegarder" (click)="sauvegarderCorrections()"
+                        [disabled]="actionLoading">
+                  @if (actionLoading) { <span class="mini-spinner white"></span> }
+                  Sauvegarder
+                </button>
+                <button class="btn-annuler-edit" (click)="annulerEdition()">
+                  Annuler
+                </button>
+              }
+              @if (!modeEdition) {
+                <button class="btn-valider-header" (click)="valider()"
+                        [disabled]="actionLoading">
+                  @if (actionLoading) { <span class="mini-spinner white"></span> }
+                  Valider
+                </button>
+                <button class="btn-rejeter-header" (click)="ouvrirDecision('rejeter')">
+                  Rejeter
+                </button>
+                <button class="btn-complements-header" (click)="ouvrirDecision('complements')">
+                  Compléments
+                </button>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- ══ BANDEAU RÉVISION DÉCISION AUTOMATIQUE ══ -->
+      @if (dossier && estRevisionDecisionAuto(dossier.statut)) {
+        <div class="revision-auto-banner">
+          <span class="revision-auto-icon">⚠️</span>
+          <div class="revision-auto-text">
+            <strong>Révision d'une décision automatique</strong>
+            Ce dossier a été
+            {{ dossier.statut === 'VALIDEE_AUTOMATIQUEMENT' ? 'validé' : 'rejeté' }}
+            automatiquement par le pipeline IA. Votre action manuelle remplacera cette décision.
+          </div>
+        </div>
+      }
+
+      <!-- ══ ZONE DÉCISION ══ -->
+      @if (showDecisionZone) {
+        <div class="decision-banner">
+          <div class="decision-banner-title">
+            {{ decisionType === 'rejeter' ? 'Motif de rejet' : 'Compléments requis' }}
+          </div>
+          <div class="decision-banner-body">
+            <select class="motif-select" [(ngModel)]="motifSelectionne">
+              <option value="">— Sélectionner un motif —</option>
+              @for (m of MOTIFS_REJET; track m.code) {
+                <option [value]="m.code">[{{ m.code }}] {{ m.label }}</option>
+              }
+            </select>
+            @if (motifSelectionne) {
+              <textarea class="motif-textarea"
+                        [(ngModel)]="motifLibre"
+                        [placeholder]="motifSelectionne === '00' ? 'Précisez le motif...' : 'Précision complémentaire (optionnel)...'"
+                        rows="2">
+              </textarea>
+            }
+            <div class="decision-banner-actions">
+              <button class="btn-confirm"
+                      (click)="confirmerDecision()"
+                      [disabled]="actionLoading || !motifSelectionne">
+                @if (actionLoading) { <span class="mini-spinner white"></span> }
+                Confirmer
+              </button>
+              <button class="btn-cancel" (click)="showDecisionZone = false">Annuler</button>
+            </div>
+          </div>
+        </div>
+      }
+
+      <div class="content">
+
+        <!-- ══ S1 : COMPARAISON DES DONNÉES ══ -->
+        <div class="section-card">
+          <div class="section-title">
+            Comparaison des données
+            @if (modeEdition) {
+              <span class="edit-badge">Mode édition actif</span>
+            }
+          </div>
+
+          <div class="comparison-legend">
+            <span class="leg-match">✅ Concordance</span>
+            <span class="leg-warn">⚠️ Divergence partielle</span>
+            <span class="leg-mismatch">❌ Incohérence</span>
+          </div>
+
+          <div class="comparison-table-wrap">
+            <table class="comparison-table">
+              <thead>
+                <tr>
+                  <th class="col-champ">Champ</th>
+                  <th class="col-assure">
+                    <div class="col-header-badge badge-assure">Saisi par l'assuré</div>
+                  </th>
+                  <th class="col-ocr">
+                    <div class="col-header-badge badge-ocr">Extrait OCR/IA</div>
+                  </th>
+                  <th class="col-cnas">
+                    <div class="col-header-badge badge-cnas">Référence CNAS</div>
+                  </th>
+                  <th class="col-statut">Statut</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of champComparaison; track row.champ) {
+                  <tr>
+                    <td class="champ-label">{{ row.champ }}</td>
+
+                    <!-- Valeur assuré (modifiable) -->
+                    <td class="cell-assure" [class]="getCellClass(row.assure, row.ocr, row.cnas)">
+                      @if (modeEdition && row.field) {
+                        <input class="edit-input"
+                               [type]="row.inputType"
+                               [formControl]="$any(formFormulaire.get(row.field))"
+                               [value]="formFormulaire.get(row.field)?.value"/>
+                      } @else {
+                        {{ modeEdition && row.field ? formFormulaire.get(row.field)?.value : row.assure }}
+                      }
+                    </td>
+
+                    <!-- Valeur OCR (modifiable) -->
+                    <td class="cell-ocr" [class]="getCellClass(row.ocr, row.assure, row.cnas)">
+                      @if (modeEdition && row.ocrField) {
+                        <input class="edit-input"
+                               [type]="row.inputType"
+                               [formControl]="$any(formOcr.get(row.ocrField))"
+                               [value]="formOcr.get(row.ocrField)?.value"/>
+                      } @else {
+                        {{ row.ocr }}
+                      }
+                    </td>
+
+                    <!-- Valeur CNAS (lecture seule) -->
+                    <td class="cell-cnas">{{ row.cnas }}</td>
+
+                    <!-- Statut -->
+                    <td class="cell-statut">
+                      @if (row.assure === '—' || row.ocr === '—') {
+                        <span class="st-na">N/A</span>
+                      } @else if (match(row.assure, row.ocr) && (row.cnas === '—' || match(row.assure, row.cnas))) {
+                        <span class="st-ok">✅</span>
+                      } @else if (!match(row.assure, row.ocr) || (row.cnas !== '—' && !match(row.assure, row.cnas))) {
+                        <span class="st-err">❌</span>
+                      } @else {
+                        <span class="st-warn">⚠️</span>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Données CNAS supplémentaires -->
+          @if (donneesCnas) {
+            <div class="cnas-extra">
+              <div class="cnas-extra-title">Données complémentaires CNAS</div>
+              <div class="cnas-extra-grid">
+                <div class="cnas-extra-item">
+                  <span class="cnas-extra-label">N° Affiliation</span>
+                  <span class="cnas-extra-val">{{ donneesCnas.numeroAffiliation }}</span>
+                </div>
+                <div class="cnas-extra-item">
+                  <span class="cnas-extra-label">Statut affiliation</span>
+                  <span class="cnas-extra-val statut-actif">{{ donneesCnas.statutAffiliation }}</span>
+                </div>
+                <div class="cnas-extra-item">
+                  <span class="cnas-extra-label">Nom arabe</span>
+                  <span class="cnas-extra-val" dir="rtl">{{ donneesCnas.nomAr }}</span>
+                </div>
+                <div class="cnas-extra-item">
+                  <span class="cnas-extra-label">Prénom arabe</span>
+                  <span class="cnas-extra-val" dir="rtl">{{ donneesCnas.prenomAr }}</span>
+                </div>
+              </div>
+            </div>
+          } @else {
+            <div class="cnas-not-found">
+              ⚠️ Aucune donnée trouvée dans la base CNAS pour ce numéro d'identité.
+            </div>
+          }
+        </div>
+
+        <!-- ══ S2 : DOCUMENTS VISUELS ══ -->
+        <div class="section-card">
+          <div class="section-title">
+            Documents téléversés
+            <span class="readonly-badge">Lecture seule — Non modifiables</span>
+          </div>
+          <div class="docs-grid">
+
+            <!-- Selfie -->
+            @for (photo of dossier.photos || []; track $index) {
+              <div class="doc-col">
+                <div class="doc-col-label">
+                  Photo selfie de l'assuré
+                  @if (dossier.photos!.length > 1) { ({{ $index + 1 }}) }
+                </div>
+                <div class="doc-image-wrap portrait">
+                  @if (fileLoading[photo.cheminFichier]) {
+                    <div class="doc-fallback">
+                      <div class="mini-spinner"></div>
+                      <span>Chargement...</span>
+                    </div>
+                  } @else if (fileUrls[photo.cheminFichier]) {
+                    <img [src]="fileUrls[photo.cheminFichier]"
+                         class="doc-image"
+                         alt="Photo selfie"
+                         (click)="openLightbox(fileUrls[photo.cheminFichier], 'Photo selfie')"/>
+                  } @else {
+                    <div class="doc-fallback">
+                      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#bdc3c7" stroke-width="1.5">
+                        <circle cx="12" cy="8" r="4"/><path d="M6 20v-2a6 6 0 0 1 12 0v2"/>
+                      </svg>
+                      <span>Photo non disponible</span>
+                    </div>
+                  }
+                </div>
+                <div class="doc-meta">
+                  <span class="doc-meta-fmt">{{ photo.format || 'jpeg' }}</span>
+                  <span class="doc-meta-size">{{ ((photo.taille || 0) / 1024).toFixed(0) }} KB</span>
+                  @if (photo.visageDetecte === true)  { <span class="badge-ok">✅ Visage détecté</span> }
+                  @if (photo.visageDetecte === false) { <span class="badge-err">❌ Visage non détecté</span> }
+                </div>
+              </div>
+            }
+
+            <!-- Documents identité -->
+            @for (doc of dossier.documents || []; track $index) {
+              <div class="doc-col">
+                <div class="doc-col-label">
+                  {{ doc.typeDocument || 'Document d\'identité' }}
+                  @if ($index === 0) { — Recto } @else { — Verso }
+                </div>
+                <div class="doc-image-wrap landscape">
+                  @if (doc.format === 'application/pdf' || doc.cheminFichier?.endsWith('.pdf')) {
+                    @if (fileUrls[doc.cheminFichier]) {
+                      <a [href]="fileUrls[doc.cheminFichier]" target="_blank" class="pdf-link">
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#e74c3c" stroke-width="1.5">
+                          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                          <polyline points="14 2 14 8 20 8"/>
+                          <line x1="8" y1="13" x2="16" y2="13"/>
+                          <line x1="8" y1="17" x2="12" y2="17"/>
+                        </svg>
+                        <span>Ouvrir le PDF</span>
+                      </a>
+                    } @else {
+                      <div class="doc-fallback">
+                        @if (fileLoading[doc.cheminFichier]) {
+                          <div class="mini-spinner"></div><span>Chargement...</span>
+                        } @else {
+                          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#e74c3c" stroke-width="1.5">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                          </svg>
+                          <span>PDF non disponible</span>
+                        }
+                      </div>
+                    }
+                  } @else {
+                    @if (fileLoading[doc.cheminFichier]) {
+                      <div class="doc-fallback">
+                        <div class="mini-spinner"></div>
+                        <span>Chargement...</span>
+                      </div>
+                    } @else if (fileUrls[doc.cheminFichier]) {
+                      <img [src]="fileUrls[doc.cheminFichier]"
+                           class="doc-image"
+                           [alt]="doc.typeDocument"
+                           (click)="openLightbox(fileUrls[doc.cheminFichier], doc.typeDocument || 'Document')"/>
+                    } @else {
+                      <div class="doc-fallback">
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#bdc3c7" stroke-width="1.5">
+                          <rect x="2" y="5" width="20" height="14" rx="2"/>
+                          <circle cx="8" cy="12" r="2.5"/>
+                          <line x1="13" y1="10" x2="19" y2="10"/>
+                        </svg>
+                        <span>Document non disponible</span>
+                      </div>
+                    }
+                  }
+                </div>
+                <div class="doc-meta">
+                  <span class="doc-meta-fmt">{{ doc.format || 'jpeg' }}</span>
+                  <span class="doc-meta-size">{{ ((doc.taille || 0) / 1024).toFixed(0) }} KB</span>
+                  @if (doc.valide === true)  { <span class="badge-ok">✅ Validé</span> }
+                  @if (doc.valide === false) { <span class="badge-err">❌ Non valide</span> }
+                </div>
+              </div>
+            }
+
+            @if (!dossier.photos?.length && !dossier.documents?.length) {
+              <div class="docs-empty">Aucun fichier téléversé pour cette demande.</div>
+            }
+
+          </div>
+        </div>
+
+        <!-- ══ S3 : SCORES IA ══ -->
+        @if (dossier.resultatAnalyseIa) {
+          <div class="section-card">
+            <div class="section-title">Résultats du pipeline IA</div>
+            <div class="scores-layout">
+
+              <!-- Score global circulaire -->
+              <div class="score-global-wrap">
+                <svg width="130" height="130" viewBox="0 0 130 130">
+                  <circle cx="65" cy="65" r="54" fill="none" stroke="#edf2f7" stroke-width="10"/>
+                  <circle cx="65" cy="65" r="54" fill="none"
+                    [attr.stroke]="getScoreColor(dossier.resultatAnalyseIa.scoreConfianceGlobal)"
+                    stroke-width="10"
+                    stroke-linecap="round"
+                    [attr.stroke-dasharray]="339"
+                    [attr.stroke-dashoffset]="339 - (339 * dossier.resultatAnalyseIa.scoreConfianceGlobal)"
+                    transform="rotate(-90 65 65)"/>
+                  <text x="65" y="60" text-anchor="middle" font-size="22" font-weight="700" fill="#2c3e50">
+                    {{ (dossier.resultatAnalyseIa.scoreConfianceGlobal * 100).toFixed(0) }}%
+                  </text>
+                  <text x="65" y="76" text-anchor="middle" font-size="10" fill="#7f8c8d">confiance</text>
+                </svg>
+                <div class="score-global-label">Score global</div>
+                <div class="score-duration">
+                  Traitement : {{ dossier.resultatAnalyseIa.dureeTraitementMs }}ms
+                </div>
+              </div>
+
+              <!-- Barres détail -->
+              <div class="scores-detail">
+                <div class="score-bar-item">
+                  <div class="score-bar-header">
+                    <span class="score-bar-label">Similarité faciale</span>
+                    <span class="score-bar-pct">
+                      {{ (dossier.resultatAnalyseIa.scoreSimilariteFaciale * 100).toFixed(0) }}%
+                    </span>
+                  </div>
+                  <div class="score-bar-track">
+                    <div class="score-bar-fill"
+                         [style.width]="(dossier.resultatAnalyseIa.scoreSimilariteFaciale * 100) + '%'"
+                         [style.background]="getScoreColor(dossier.resultatAnalyseIa.scoreSimilariteFaciale)">
+                    </div>
+                  </div>
+                  <div class="score-bar-seuil">Seuil minimum : 75%</div>
+                </div>
+
+                <div class="score-bar-item">
+                  <div class="score-bar-header">
+                    <span class="score-bar-label">Vérification des données</span>
+                    <span class="score-bar-pct">
+                      {{ (dossier.resultatAnalyseIa.scoreVerification * 100).toFixed(0) }}%
+                    </span>
+                  </div>
+                  <div class="score-bar-track">
+                    <div class="score-bar-fill"
+                         [style.width]="(dossier.resultatAnalyseIa.scoreVerification * 100) + '%'"
+                         [style.background]="getScoreColor(dossier.resultatAnalyseIa.scoreVerification)">
+                    </div>
+                  </div>
+                </div>
+
+                @if (dossier.resultatAnalyseIa.donneesExtraites?.confianceOcr) {
+                  <div class="score-bar-item">
+                    <div class="score-bar-header">
+                      <span class="score-bar-label">Confiance OCR</span>
+                      <span class="score-bar-pct">
+                        {{ (dossier.resultatAnalyseIa.donneesExtraites!.confianceOcr! * 100).toFixed(0) }}%
+                      </span>
+                    </div>
+                    <div class="score-bar-track">
+                      <div class="score-bar-fill"
+                           [style.width]="(dossier.resultatAnalyseIa.donneesExtraites!.confianceOcr! * 100) + '%'"
+                           [style.background]="getScoreColor(dossier.resultatAnalyseIa.donneesExtraites!.confianceOcr!)">
+                      </div>
+                    </div>
+                  </div>
+                }
+
+                <!-- Seuils de référence -->
+                <div class="seuils-reference">
+                  <div class="seuil-item seuil-vert">≥ 85% → Validation automatique</div>
+                  <div class="seuil-item seuil-orange">40% – 85% → Révision manuelle</div>
+                  <div class="seuil-item seuil-rouge">&lt; 40% → Rejet automatique</div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        }
+
+        <!-- ══ S4 : ANOMALIES ══ -->
+        @if (dossier.resultatAnalyseIa?.anomalies) {
+          <div class="section-card">
+            <div class="section-title">
+              Anomalies détectées
+              @if (dossier.resultatAnalyseIa!.anomalies.length === 0) {
+                <span class="anom-count-ok">Aucune</span>
+              } @else {
+                <span class="anom-count-err">
+                  {{ dossier.resultatAnalyseIa!.anomalies.length }} anomalie(s)
+                </span>
+              }
+            </div>
+
+            @if (dossier.resultatAnalyseIa!.anomalies.length === 0) {
+              <div class="no-anomalies">✅ Aucune anomalie détectée par le pipeline IA.</div>
+            } @else {
+              <div class="anomalies-detail">
+                @for (a of dossier.resultatAnalyseIa!.anomalies; track a.code) {
+                  <div class="anomalie-card" [class]="getSeveriteClass(a.severite)">
+                    <div class="anomalie-card-header">
+                      <span class="anom-sev-badge">{{ a.severite }}</span>
+                      <span class="anom-code-badge">{{ a.code }}</span>
+                      <span class="anom-champ">Champ : <strong>{{ a.champConcerne }}</strong></span>
+                    </div>
+                    <p class="anom-description">{{ a.description }}</p>
+                    @if (a.valeurAttendue || a.valeurTrouvee) {
+                      <div class="anom-values-row">
+                        <div class="anom-value-box expected">
+                          <span class="anom-value-label">Attendu</span>
+                          <span class="anom-value-val">{{ a.valeurAttendue || '—' }}</span>
+                        </div>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#95a5a6" stroke-width="2">
+                          <line x1="5" y1="12" x2="19" y2="12"/>
+                          <polyline points="12 5 19 12 12 19"/>
+                        </svg>
+                        <div class="anom-value-box found">
+                          <span class="anom-value-label">Trouvé</span>
+                          <span class="anom-value-val">{{ a.valeurTrouvee || '—' }}</span>
+                        </div>
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
+
+        <!-- ══ S5 : MODE ÉDITION — champs complémentaires ══ -->
+        @if (modeEdition) {
+          <div class="section-card edit-section">
+            <div class="section-title"> Édition des informations complémentaires</div>
+            <div class="edit-grid" [formGroup]="formFormulaire">
+              <div class="edit-field">
+                <label>Téléphone</label>
+                <input type="tel" formControlName="telephone" class="edit-full-input"
+                       placeholder="+213 555 123 456"/>
+              </div>
+              <div class="edit-field">
+                <label>Adresse</label>
+                <input type="text" formControlName="adresse" class="edit-full-input"
+                       placeholder="Ville, Wilaya"/>
+              </div>
+            </div>
+            <div class="edit-notice">
+              Les modifications apportées seront enregistrées dans le dossier et tracées dans les logs d'audit.
+              Les photos et documents d'identité ne peuvent pas être modifiés.
+            </div>
+          </div>
+        }
+
+      </div>
+
+      <!-- ══ LIGHTBOX ══ -->
+      @if (lightboxUrl) {
+        <div class="lightbox-overlay"
+             (click)="closeLightbox()"
+             (wheel)="lbOnWheel($event)"
+             (mousemove)="lbOnMouseMove($event)"
+             (mouseup)="lbOnMouseUp()"
+             (mouseleave)="lbOnMouseUp()">
+
+          <button class="lightbox-close" (click)="closeLightbox()">✕</button>
+
+          <!-- Barre de contrôles zoom -->
+          <div class="lightbox-controls" (click)="$event.stopPropagation()">
+            <button class="lb-btn" (click)="lbZoom(0.25)" title="Zoom +">+</button>
+            <span class="lb-pct">{{ (lightboxScale * 100).toFixed(0) }}%</span>
+            <button class="lb-btn" (click)="lbZoom(-0.25)" title="Zoom −">−</button>
+            <button class="lb-btn lb-reset" (click)="lbResetZoom()" title="Taille réelle">1:1</button>
+          </div>
+
+          <div class="lightbox-content" (click)="$event.stopPropagation()">
+            <img [src]="lightboxUrl"
+                 [alt]="lightboxAlt"
+                 class="lightbox-img"
+                 [style.transform]="'translate(' + lightboxTranslateX + 'px, ' + lightboxTranslateY + 'px) scale(' + lightboxScale + ')'"
+                 [style.cursor]="lbDragging ? 'grabbing' : (lightboxScale > 1 ? 'grab' : 'zoom-in')"
+                 [style.transition]="lbDragging ? 'none' : 'transform 0.15s ease'"
+                 (mousedown)="lbOnMouseDown($event)"
+                 (click)="lightboxScale === 1 ? lbZoom(0.5) : null"/>
+            <div class="lightbox-caption">{{ lightboxAlt }}</div>
+          </div>
+
+        </div>
+      }
+
+    }
+  </div>
+</div>

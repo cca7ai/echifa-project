@@ -1,0 +1,39 @@
+server:
+  port: 8083
+
+spring:
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 30MB
+  application:
+    name: echifa-ingestion
+  data:
+    mongodb:
+      uri: mongodb://echifa_app:echifa_app_2024@localhost:27017/echifa_db
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+
+minio:
+  endpoint: http://localhost:9000
+  access-key: echifa_minio
+  secret-key: echifa_minio_2024
+  buckets:
+    photos: photos
+    documents: documents
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

@@ -1,0 +1,8 @@
+// Règle globale border-radius
+button, .btn-primary, .btn-secondary, .btn-submit, a[class^="btn"] {
+  border-radius: 3px !important;
+}
+
+.card, .section-card, .form-card, .login-box, .table-card {
+  border-radius: 5px !important;
+}

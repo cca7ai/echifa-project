@@ -1,0 +1,43 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    name: echifa-validation
+  data:
+    mongodb:
+      uri: mongodb://echifa_app:echifa_app_2024@localhost:27017/echifa_db
+    redis:
+      host: localhost
+      port: 6379
+      password: echifa_redis_2024
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: validation-group
+      auto-offset-reset: earliest
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+
+minio:
+  endpoint: http://localhost:9000
+  access-key: echifa_minio
+  secret-key: echifa_minio_2024
+
+ia-service:
+  base-url: http://localhost:8000
+  timeout-seconds: 120
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

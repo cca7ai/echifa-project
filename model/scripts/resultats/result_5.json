@@ -1,0 +1,120 @@
+{
+  "dossier_id": "TEST-1779287398",
+  "success": true,
+  "face_detection": {
+    "face_detected": true,
+    "confidence": 0.9992865920066833,
+    "bbox": [
+      96.79141998291016,
+      20.168590545654297,
+      567.0380249023438,
+      587.0650024414062
+    ]
+  },
+  "classification": {
+    "predicted_type": "carte_identite",
+    "confidence": 0.9948542714118958,
+    "matches_declared": false
+  },
+  "extracted_data": {
+    "nom": "MEDRAL",
+    "prenom": "R   R   Rr",
+    "date_naissance": null,
+    "numero_identite": "CMONANEDC",
+    "nationalite": "Lca",
+    "date_expiration": null,
+    "lieu_naissance": null,
+    "sexe": null
+  },
+  "face_match_score": 0.8186231255531311,
+  "verification_score": 0.45695882217621364,
+  "global_confidence_score": 0.5367054660054476,
+  "decision_flag": "manual_review",
+  "anomalies": [
+    {
+      "field": "photo_quality",
+      "type": "low_quality",
+      "message": "Résolution trop faible: 160x160 (minimum: 200x200)",
+      "severity": "medium"
+    },
+    {
+      "field": "document_type",
+      "type": "mismatch",
+      "message": "Type déclaré 'passeport' ≠ type détecté 'carte_identite' (confiance: 99%)",
+      "severity": "medium"
+    },
+    {
+      "field": "nom",
+      "type": "mismatch",
+      "message": "Incohérence pour 'nom': 'MEDRAL' (document) ≠ 'BIN SAID' (formulaire)",
+      "severity": "high"
+    },
+    {
+      "field": "nationalite",
+      "type": "mismatch",
+      "message": "Incohérence pour 'nationalite': 'Lca' (document) ≠ 'United Arab Emirates' (formulaire)",
+      "severity": "medium"
+    },
+    {
+      "field": "date_naissance",
+      "type": "one_missing",
+      "message": "Champ 'date_naissance' présent dans formulaire mais absent dans document",
+      "severity": "medium"
+    },
+    {
+      "field": "prenom",
+      "type": "mismatch",
+      "message": "Incohérence pour 'prenom': 'R   R   Rr' (document) ≠ 'Mohamed' (formulaire)",
+      "severity": "high"
+    },
+    {
+      "field": "numero_identite",
+      "type": "mismatch",
+      "message": "Incohérence pour 'numero_identite': 'CMONANEDC' (document) ≠ 'K78D45678' (formulaire)",
+      "severity": "high"
+    },
+    {
+      "field": "nom",
+      "type": "mismatch",
+      "message": "Incohérence pour 'nom': 'MEDRAL' (document) ≠ 'BIN SAID' (CNAS)",
+      "severity": "high"
+    },
+    {
+      "field": "nationalite",
+      "type": "one_missing",
+      "message": "Champ 'nationalite' présent dans document mais absent dans CNAS",
+      "severity": "medium"
+    },
+    {
+      "field": "date_naissance",
+      "type": "one_missing",
+      "message": "Champ 'date_naissance' présent dans CNAS mais absent dans document",
+      "severity": "medium"
+    },
+    {
+      "field": "prenom",
+      "type": "mismatch",
+      "message": "Incohérence pour 'prenom': 'R   R   Rr' (document) ≠ 'MOHAMED' (CNAS)",
+      "severity": "high"
+    },
+    {
+      "field": "numero_identite",
+      "type": "one_missing",
+      "message": "Champ 'numero_identite' présent dans document mais absent dans CNAS",
+      "severity": "medium"
+    },
+    {
+      "field": "nationalite",
+      "type": "one_missing",
+      "message": "Champ 'nationalite' présent dans formulaire mais absent dans CNAS",
+      "severity": "medium"
+    },
+    {
+      "field": "numero_identite",
+      "type": "one_missing",
+      "message": "Champ 'numero_identite' présent dans formulaire mais absent dans CNAS",
+      "severity": "medium"
+    }
+  ],
+  "processing_time_ms": 37540.78984260559
+}
